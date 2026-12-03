@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "renderforge": {
+      "url": "https://edge.lonestarrust.com/mcp",
+      "headers": {
+        "X-API-Key": "YOUR_RENDERFORGE_API_KEY"
+      }
+    }
+  }
+}

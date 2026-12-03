@@ -1,0 +1,7 @@
+.env
+*.key
+__pycache__/
+.DS_Store
+*.pdf
+*.png
+*.webp

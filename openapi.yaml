@@ -1,0 +1,382 @@
+openapi: 3.0.3
+info:
+  title: RenderForge Headless Web & Document Engine API
+  version: 1.0.0
+  description: >
+    All-in-one headless Chromium and document processing API for AI agents, RAG pipelines,
+    n8n/Make workflows, and SaaS applications. Converts dynamic web pages and PDF/DOCX/XLSX/PPTX
+    files (with OCR) into clean Markdown, renders HTML/URLs to PDF, and captures website screenshots or OG images.
+servers:
+  - url: https://edge.lonestarrust.com
+    description: Production API & MCP Edge
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    UrlToMarkdownRequest:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+          example: https://example.com
+        wait_for_network_idle:
+          type: boolean
+          default: true
+        include_links:
+          type: boolean
+          default: true
+        include_images:
+          type: boolean
+          default: false
+        main_content_only:
+          type: boolean
+          default: true
+        timeout_ms:
+          type: integer
+          minimum: 2000
+          maximum: 30000
+          default: 20000
+        no_cache:
+          type: boolean
+          default: false
+    HtmlToPdfRequest:
+      type: object
+      properties:
+        html:
+          type: string
+          example: "<h1>Invoice #1001</h1><p>Total: $49.00</p>"
+        url:
+          type: string
+          format: uri
+        paper_width:
+          type: string
+          default: "8.5"
+        paper_height:
+          type: string
+          default: "11"
+        margin_top:
+          type: string
+          default: "0.4"
+        margin_bottom:
+          type: string
+          default: "0.4"
+        margin_left:
+          type: string
+          default: "0.4"
+        margin_right:
+          type: string
+          default: "0.4"
+        landscape:
+          type: boolean
+          default: false
+        print_background:
+          type: boolean
+          default: true
+        scale:
+          type: number
+          minimum: 0.1
+          maximum: 2.0
+          default: 1.0
+        return_base64:
+          type: boolean
+          default: false
+    ScreenshotRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          example: https://example.com
+        html:
+          type: string
+        width:
+          type: integer
+          minimum: 320
+          maximum: 2560
+          default: 1280
+        height:
+          type: integer
+          minimum: 200
+          maximum: 2560
+          default: 720
+        full_page:
+          type: boolean
+          default: false
+        format:
+          type: string
+          enum: [png, jpeg, webp]
+          default: png
+        quality:
+          type: integer
+          minimum: 10
+          maximum: 100
+          default: 85
+        delay_ms:
+          type: integer
+          minimum: 0
+          maximum: 5000
+          default: 0
+        timeout_ms:
+          type: integer
+          minimum: 2000
+          maximum: 30000
+          default: 20000
+        return_base64:
+          type: boolean
+          default: false
+security:
+  - ApiKeyAuth: []
+  - BearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Service Health Check
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: Service readiness status
+  /v1/usage:
+    get:
+      summary: Check Plan & Monthly Credit Usage
+      operationId: getUsage
+      responses:
+        "200":
+          description: Current credit allowance and consumption
+  /v1/url-to-markdown:
+    post:
+      summary: Convert Webpage URL to Clean Markdown (POST)
+      operationId: urlToMarkdownPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UrlToMarkdownRequest"
+      responses:
+        "200":
+          description: Clean Markdown output with metadata and estimated token count
+    get:
+      summary: Convert Webpage URL to Clean Markdown (GET)
+      operationId: urlToMarkdownGet
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+          example: https://example.com
+        - in: query
+          name: wait_for_network_idle
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: include_links
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: include_images
+          schema:
+            type: boolean
+            default: false
+        - in: query
+          name: main_content_only
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: timeout_ms
+          schema:
+            type: integer
+            default: 20000
+        - in: query
+          name: no_cache
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Clean Markdown output with metadata and estimated token count
+  /v1/doc-to-markdown:
+    post:
+      summary: Convert Document or Image to Markdown with OCR (POST)
+      operationId: docToMarkdownPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                url:
+                  type: string
+                  format: uri
+      responses:
+        "200":
+          description: Extracted Markdown content with page count and OCR indicator
+    get:
+      summary: Convert Document or Image URL to Markdown with OCR (GET)
+      operationId: docToMarkdownGet
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+          example: https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf
+      responses:
+        "200":
+          description: Extracted Markdown content with page count and OCR indicator
+  /v1/html-to-pdf:
+    post:
+      summary: Convert HTML or URL to PDF (POST)
+      operationId: htmlToPdfPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HtmlToPdfRequest"
+      responses:
+        "200":
+          description: PDF binary or base64 JSON payload
+    get:
+      summary: Convert HTML or URL to PDF (GET)
+      operationId: htmlToPdfGet
+      parameters:
+        - in: query
+          name: url
+          schema:
+            type: string
+            format: uri
+        - in: query
+          name: html
+          schema:
+            type: string
+        - in: query
+          name: paper_width
+          schema:
+            type: string
+            default: "8.5"
+        - in: query
+          name: paper_height
+          schema:
+            type: string
+            default: "11"
+        - in: query
+          name: landscape
+          schema:
+            type: boolean
+            default: false
+        - in: query
+          name: print_background
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: scale
+          schema:
+            type: number
+            default: 1.0
+        - in: query
+          name: return_base64
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: PDF binary or base64 JSON payload
+  /v1/screenshot:
+    post:
+      summary: Capture Website Screenshot or HTML OG Image (POST)
+      operationId: captureScreenshotPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScreenshotRequest"
+      responses:
+        "200":
+          description: Image binary or base64 JSON payload
+    get:
+      summary: Capture Website Screenshot or HTML OG Image (GET)
+      operationId: captureScreenshotGet
+      parameters:
+        - in: query
+          name: url
+          schema:
+            type: string
+            format: uri
+        - in: query
+          name: html
+          schema:
+            type: string
+        - in: query
+          name: width
+          schema:
+            type: integer
+            default: 1280
+        - in: query
+          name: height
+          schema:
+            type: integer
+            default: 720
+        - in: query
+          name: full_page
+          schema:
+            type: boolean
+            default: false
+        - in: query
+          name: format
+          schema:
+            type: string
+            enum: [png, jpeg, webp]
+            default: png
+        - in: query
+          name: quality
+          schema:
+            type: integer
+            default: 85
+        - in: query
+          name: delay_ms
+          schema:
+            type: integer
+            default: 0
+        - in: query
+          name: timeout_ms
+          schema:
+            type: integer
+            default: 20000
+        - in: query
+          name: return_base64
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: Image binary or base64 JSON payload
