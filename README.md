@@ -113,6 +113,7 @@ Choose whichever billing platform fits your stack:
   - [Website Email Phone Social Contact Extractor API](https://zylalabs.com/api-marketplace/tools+%26+utilities/website+email+phone+social+contact+extractor+api/15984)
   - [Website Tech Stack and CMS Detector API](https://zylalabs.com/api-marketplace/tools+%26+utilities/website+tech+stack+and+cms+detector+api/15986)
   - [Website SEO Meta SSL and Broken Link Audit API](https://zylalabs.com/api-marketplace/tools+%26+utilities/website+seo+meta+ssl+and+broken+link+audit+api/15988)
+  - [Webpage HTML Table and JSON-LD Extractor API](https://zylalabs.com/api-marketplace/other/webpage+html+table+and+json-ld+extractor+api/16003)
 - **Official MCP Registry (`io.github.PappyDev/renderforge`):**  
   https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.PappyDev/renderforge
 - **Postman Public Workspace:**  
