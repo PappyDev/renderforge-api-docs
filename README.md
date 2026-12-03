@@ -2,6 +2,7 @@
 
 [![Live API](https://img.shields.io/badge/API-edge.lonestarrust.com-0ea5e9)](https://edge.lonestarrust.com/)
 [![MCP Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-22c55e)](https://edge.lonestarrust.com/.well-known/mcp.json)
+[![RenderForge Web & Document Engine MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.PappyDev/renderforge/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.PappyDev/renderforge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](./LICENSE)
 
 All-in-one headless Chromium and document conversion engine built for **AI agents, RAG pipelines, n8n/Make workflows, and SaaS backends**.
