@@ -109,10 +109,10 @@ Choose whichever billing platform fits your stack:
 - **RapidAPI Hub (Free 200 req/mo tier + paid plans):**  
   https://rapidapi.com/JohnZee-A_FxfCFGW/api/renderforge-web-to-markdown-pdf-and-screenshot
 - **Zyla API Hub (7-day free trial, monthly & annual tiers):**
-  - [RenderForge Web Markdown PDF Screenshot Suite](https://zylalabs.com/api-marketplace/tools+%26+utilities/renderforge+web+markdown+pdf+screenshot+api/15929)
-  - [Website Email Phone Social Contact Extractor API](https://zylalabs.com/api-marketplace/other/website+email+phone+social+contact+extractor+api/15984)
-  - [Website Tech Stack and CMS Detector API](https://zylalabs.com/api-marketplace/other/website+tech+stack+and+cms+detector+api/15986)
-  - [Website SEO Meta SSL and Broken Link Audit API](https://zylalabs.com/api-marketplace/other/website+seo+meta+ssl+and+broken+link+audit+api/15988)
+  - [Web Page to Markdown PDF and Screenshot API](https://zylalabs.com/api-marketplace/tools+%26+utilities/web+page+to+markdown+pdf+and+screenshot+api/15929)
+  - [Website Email Phone Social Contact Extractor API](https://zylalabs.com/api-marketplace/tools+%26+utilities/website+email+phone+social+contact+extractor+api/15984)
+  - [Website Tech Stack and CMS Detector API](https://zylalabs.com/api-marketplace/tools+%26+utilities/website+tech+stack+and+cms+detector+api/15986)
+  - [Website SEO Meta SSL and Broken Link Audit API](https://zylalabs.com/api-marketplace/tools+%26+utilities/website+seo+meta+ssl+and+broken+link+audit+api/15988)
 - **Official MCP Registry (`io.github.PappyDev/renderforge`):**  
   https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.PappyDev/renderforge
 - **Postman Public Workspace:**  
