@@ -97,6 +97,10 @@ Choose whichever billing platform fits your stack:
   https://rapidapi.com/JohnZee-A_FxfCFGW/api/renderforge-web-to-markdown-pdf-and-screenshot
 - **Zyla API Hub (7-day free trial, monthly & annual tiers):**  
   https://zylalabs.com/api-marketplace/tools+%26+utilities/renderforge+web+markdown+pdf+screenshot+api/15929
+- **Official MCP Registry (`io.github.PappyDev/renderforge`):**  
+  https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.PappyDev/renderforge
+- **Postman Public Workspace:**  
+  https://www.postman.com/supply-explorer-78643778-s-team/renderforge-web-document-engine-api/overview
 
 ---
 
