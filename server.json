@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.PappyDev/renderforge",
   "title": "RenderForge Web & Document Engine",
-  "description": "Headless Chromium web-to-Markdown, document OCR, HTML-to-PDF, and website screenshot MCP server.",
-  "version": "1.0.0",
+  "description": "Headless Chromium web-to-Markdown, document OCR, HTML-to-PDF, website screenshots, contact extraction, tech-stack detection, technical SEO/SSL auditing, and HTML table/JSON-LD extraction MCP server.",
+  "version": "1.1.0",
   "websiteUrl": "https://edge.lonestarrust.com/",
   "repository": {
     "url": "https://github.com/PappyDev/renderforge-api-docs",

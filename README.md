@@ -1,11 +1,11 @@
-# RenderForge — Headless Web to Markdown, Document OCR, HTML-to-PDF & Screenshot API + MCP Server
+# RenderForge — Headless Web, Document & Web Intelligence API + MCP Server
 
 [![Live API](https://img.shields.io/badge/API-edge.lonestarrust.com-0ea5e9)](https://edge.lonestarrust.com/)
 [![MCP Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-22c55e)](https://edge.lonestarrust.com/.well-known/mcp.json)
 [![RenderForge Web & Document Engine MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.PappyDev/renderforge/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.PappyDev/renderforge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](./LICENSE)
 
-All-in-one headless Chromium and document conversion engine built for **AI agents, RAG pipelines, n8n/Make workflows, and SaaS backends**.
+All-in-one headless Chromium, document conversion, and B2B web intelligence engine built for **AI agents, RAG pipelines, lead enrichment, n8n/Make workflows, and SaaS backends**.
 
 - **Homepage & Free Live Demo:** https://edge.lonestarrust.com/
 - **OpenAPI / Swagger Docs:** https://edge.lonestarrust.com/docs
@@ -24,6 +24,10 @@ All endpoints accept both **`POST` (JSON body)** and **`GET` (query parameters)*
 | **Document / Image → Markdown (OCR)** | `POST` / `GET` `/v1/doc-to-markdown` | 2 | Extracts Markdown and tables from PDF, DOCX, XLSX, PPTX, HTML, TXT, CSV, PNG, JPEG, or WEBP files (multipart upload on `POST`, or public `url`) with automatic Tesseract OCR fallback. |
 | **HTML / URL → PDF** | `POST` / `GET` `/v1/html-to-pdf` | 2 | Renders HTML/CSS or public webpage URLs into print-ready PDFs (configurable paper size, margins, scale, landscape, and raw binary or base64 JSON response). |
 | **Website Screenshot / OG Image** | `POST` / `GET` `/v1/screenshot` | 1 | Captures viewport or full-page `png`, `jpeg`, or `webp` screenshots of any public URL or raw HTML markup (raw binary or base64 JSON response). |
+| **Contact & Social Extractor** | `POST` / `GET` `/v1/extract-contacts` | 1 | Extracts deduplicated emails, phone numbers, and social profiles (LinkedIn, X/Twitter, Facebook, Instagram, YouTube, GitHub, TikTok, Discord) plus Contact/About pages. |
+| **Tech Stack & Security Detector** | `POST` / `GET` `/v1/tech-stack` | 1 | Fingerprints CMS, ecommerce platform, frontend frameworks, analytics, marketing tools, payments, CDNs, web servers, and HTTP security headers. |
+| **Technical SEO & SSL Audit** | `POST` / `GET` `/v1/seo-audit` | 1 | Scores technical SEO (0–100), issues, meta/OG/Twitter tags, headings, JSON-LD types, `robots.txt`/sitemaps, TLS certificate expiry, DNS IPs, and broken links. |
+| **HTML Table & JSON-LD Extractor** | `POST` / `GET` `/v1/extract-tables` | 1 | Extracts HTML tables as structured JSON rows, JSON-LD schema blocks, OpenGraph tags, and deduplicated links. |
 | **Account Credit Usage** | `GET /v1/usage` | 0 | Returns current plan, rate limit, monthly credit allowance, used credits, and reset timestamp. |
 | **Service Health** | `GET /health` | 0 | Unauthenticated readiness check for API, Redis, Gotenberg, and Chromium. |
 
@@ -37,11 +41,15 @@ RenderForge exposes a hosted **Streamable HTTP** MCP server at:
 https://edge.lonestarrust.com/mcp
 ```
 
-**Available MCP Tools:**
+**Available MCP Tools (8):**
 - `url_to_markdown` — Convert any public URL to clean Markdown via headless Chromium
 - `doc_to_markdown` — Extract Markdown (with OCR) from PDF, DOCX, XLSX, PPTX, or image URLs
 - `html_to_pdf` — Render HTML/CSS or a public URL into a base64 PDF
 - `website_screenshot` — Capture a PNG/JPEG/WEBP screenshot or HTML social preview image
+- `extract_contacts` — Extract emails, phone numbers, and social profiles from websites
+- `detect_tech_stack` — Fingerprint CMS, frameworks, analytics, CDNs, and security headers
+- `seo_audit` — Run technical SEO, SSL, DNS, and broken-link audits
+- `extract_tables` — Extract HTML tables as JSON rows, JSON-LD blocks, and links
 
 ### Claude Desktop / Cursor / Windsurf / Antigravity Config
 
@@ -94,10 +102,17 @@ Choose whichever billing platform fits your stack:
   - [Document to Markdown (OCR)](https://apify.com/renderforge-dev/renderforge-doc-to-markdown)
   - [HTML & URL to PDF](https://apify.com/renderforge-dev/renderforge-html-to-pdf)
   - [Website Screenshot & OG Image](https://apify.com/renderforge-dev/renderforge-website-screenshot)
+  - [Bulk Contact & Social Extractor](https://apify.com/renderforge-dev/renderforge-contact-extractor)
+  - [Bulk Tech Stack & CMS Detector](https://apify.com/renderforge-dev/renderforge-tech-stack-detector)
+  - [Bulk Technical SEO & SSL Auditor](https://apify.com/renderforge-dev/renderforge-seo-audit)
+  - [Webpage Table & JSON-LD Extractor](https://apify.com/renderforge-dev/renderforge-table-extractor)
 - **RapidAPI Hub (Free 200 req/mo tier + paid plans):**  
   https://rapidapi.com/JohnZee-A_FxfCFGW/api/renderforge-web-to-markdown-pdf-and-screenshot
-- **Zyla API Hub (7-day free trial, monthly & annual tiers):**  
-  https://zylalabs.com/api-marketplace/tools+%26+utilities/renderforge+web+markdown+pdf+screenshot+api/15929
+- **Zyla API Hub (7-day free trial, monthly & annual tiers):**
+  - [RenderForge Web Markdown PDF Screenshot Suite](https://zylalabs.com/api-marketplace/tools+%26+utilities/renderforge+web+markdown+pdf+screenshot+api/15929)
+  - [Website Email Phone Social Contact Extractor API](https://zylalabs.com/api-marketplace/other/website+email+phone+social+contact+extractor+api/15984)
+  - [Website Tech Stack and CMS Detector API](https://zylalabs.com/api-marketplace/other/website+tech+stack+and+cms+detector+api/15986)
+  - [Website SEO Meta SSL and Broken Link Audit API](https://zylalabs.com/api-marketplace/other/website+seo+meta+ssl+and+broken+link+audit+api/15988)
 - **Official MCP Registry (`io.github.PappyDev/renderforge`):**  
   https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.PappyDev/renderforge
 - **Postman Public Workspace:**  

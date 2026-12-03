@@ -1,11 +1,12 @@
 openapi: 3.0.3
 info:
   title: RenderForge Headless Web & Document Engine API
-  version: 1.0.0
+  version: 1.1.0
   description: >
-    All-in-one headless Chromium and document processing API for AI agents, RAG pipelines,
-    n8n/Make workflows, and SaaS applications. Converts dynamic web pages and PDF/DOCX/XLSX/PPTX
-    files (with OCR) into clean Markdown, renders HTML/URLs to PDF, and captures website screenshots or OG images.
+    All-in-one headless Chromium, document conversion, and B2B web intelligence API for AI agents,
+    RAG pipelines, lead enrichment, n8n/Make workflows, and SaaS applications. Converts dynamic web
+    pages and PDF/DOCX/XLSX/PPTX files (with OCR) into clean Markdown, renders HTML/URLs to PDF,
+    captures screenshots, and extracts contacts, tech stacks, SEO/SSL audits, and HTML tables.
 servers:
   - url: https://edge.lonestarrust.com
     description: Production API & MCP Edge
@@ -380,3 +381,219 @@ paths:
       responses:
         "200":
           description: Image binary or base64 JSON payload
+  /v1/extract-contacts:
+    post:
+      summary: Extract Website Emails, Phones & Social Links (POST)
+      operationId: extractContactsPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://apify.com
+                crawl_contact_pages:
+                  type: boolean
+                  default: true
+                render_js:
+                  type: boolean
+                  default: false
+                timeout_ms:
+                  type: integer
+                  default: 15000
+                no_cache:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Deduplicated emails, phone numbers, and social profiles
+    get:
+      summary: Extract Website Emails, Phones & Social Links (GET)
+      operationId: extractContactsGet
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+        - in: query
+          name: crawl_contact_pages
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: render_js
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Deduplicated emails, phone numbers, and social profiles
+  /v1/tech-stack:
+    post:
+      summary: Detect Website Tech Stack & Security Headers (POST)
+      operationId: detectTechStackPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://github.com
+                render_js:
+                  type: boolean
+                  default: false
+                timeout_ms:
+                  type: integer
+                  default: 15000
+                no_cache:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Detected technologies, categories, and HTTP security headers
+    get:
+      summary: Detect Website Tech Stack & Security Headers (GET)
+      operationId: detectTechStackGet
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+        - in: query
+          name: render_js
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Detected technologies, categories, and HTTP security headers
+  /v1/seo-audit:
+    post:
+      summary: Run Technical SEO, SSL, DNS & Broken Link Audit (POST)
+      operationId: seoAuditPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://example.com
+                check_links:
+                  type: boolean
+                  default: true
+                check_ssl_dns:
+                  type: boolean
+                  default: true
+                timeout_ms:
+                  type: integer
+                  default: 15000
+                no_cache:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Technical SEO score, issues, meta/OG tags, SSL/DNS, and broken links
+    get:
+      summary: Run Technical SEO, SSL, DNS & Broken Link Audit (GET)
+      operationId: seoAuditGet
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+        - in: query
+          name: check_links
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: check_ssl_dns
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: Technical SEO score, issues, meta/OG tags, SSL/DNS, and broken links
+  /v1/extract-tables:
+    post:
+      summary: Extract Webpage HTML Tables, JSON-LD & Links (POST)
+      operationId: extractTablesPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
+                render_js:
+                  type: boolean
+                  default: false
+                include_links:
+                  type: boolean
+                  default: true
+                include_json_ld:
+                  type: boolean
+                  default: true
+                timeout_ms:
+                  type: integer
+                  default: 15000
+                no_cache:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Structured HTML table rows, JSON-LD blocks, OpenGraph tags, and links
+    get:
+      summary: Extract Webpage HTML Tables, JSON-LD & Links (GET)
+      operationId: extractTablesGet
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+        - in: query
+          name: render_js
+          schema:
+            type: boolean
+            default: false
+        - in: query
+          name: include_links
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: include_json_ld
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: Structured HTML table rows, JSON-LD blocks, OpenGraph tags, and links

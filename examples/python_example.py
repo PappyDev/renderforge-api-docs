@@ -49,6 +49,18 @@ def main() -> None:
         f.write(base64.b64decode(shot["base64"]))
     print("Screenshot: saved preview.png", f"({shot['size_bytes']} bytes)")
 
+    contacts = post_json("/v1/extract-contacts", {"url": "https://apify.com", "crawl_contact_pages": True})
+    print("Contacts:", contacts["email_count"], "emails,", len(contacts["social_links"]), "social platforms")
+
+    tech = post_json("/v1/tech-stack", {"url": "https://github.com"})
+    print("Tech Stack:", [t["name"] for t in tech["technologies"]])
+
+    seo = post_json("/v1/seo-audit", {"url": "https://example.com"})
+    print("SEO Audit Score:", seo["score"], "/ 100")
+
+    tables = post_json("/v1/extract-tables", {"url": "https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml"})
+    print("Tables extracted:", tables["table_count"])
+
 
 if __name__ == "__main__":
     main()

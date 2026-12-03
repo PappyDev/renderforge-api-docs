@@ -32,7 +32,29 @@ curl -fsS -X POST "${BASE_URL}/v1/screenshot" \
   --output screenshot.png
 echo "Saved screenshot.png"
 
-echo "=== 5. MCP tools/list ==="
+echo "=== 5. Extract Contacts & Social Links ==="
+curl -fsS -X POST "${BASE_URL}/v1/extract-contacts" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: ${RENDERFORGE_API_KEY}" \
+  -d '{"url":"https://apify.com","crawl_contact_pages":true}'
+echo ""
+
+echo "=== 6. Detect Tech Stack ==="
+curl -fsS -H "X-API-Key: ${RENDERFORGE_API_KEY}" \
+  "${BASE_URL}/v1/tech-stack?url=https%3A%2F%2Fgithub.com"
+echo ""
+
+echo "=== 7. Technical SEO & SSL Audit ==="
+curl -fsS -H "X-API-Key: ${RENDERFORGE_API_KEY}" \
+  "${BASE_URL}/v1/seo-audit?url=https%3A%2F%2Fexample.com"
+echo ""
+
+echo "=== 8. Extract HTML Tables & JSON-LD ==="
+curl -fsS -H "X-API-Key: ${RENDERFORGE_API_KEY}" \
+  "${BASE_URL}/v1/extract-tables?url=https%3A%2F%2Fwww.iana.org%2Fassignments%2Fhttp-status-codes%2Fhttp-status-codes.xhtml"
+echo ""
+
+echo "=== 9. MCP tools/list ==="
 curl -fsS -X POST "${BASE_URL}/mcp" \
   -H "Content-Type: application/json" \
   -H "X-API-Key: ${RENDERFORGE_API_KEY}" \
