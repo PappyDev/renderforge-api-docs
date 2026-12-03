@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.PappyDev/renderforge",
+  "title": "RenderForge Web & Document Engine",
+  "description": "Headless Chromium web-to-Markdown, document OCR, HTML-to-PDF, and website screenshot MCP server.",
+  "version": "1.0.0",
+  "websiteUrl": "https://edge.lonestarrust.com/",
+  "repository": {
+    "url": "https://github.com/PappyDev/renderforge-api-docs",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://edge.lonestarrust.com/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "RenderForge API key or Polar license key",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
