@@ -2,9 +2,47 @@
   "name": "RenderForge RAG Ingestion (Webpage + PDF OCR to Markdown)",
   "nodes": [
     {
+      "parameters": {
+        "content": "## RenderForge RAG Ingestion (Webpage + PDF OCR to Markdown)\n\n### How it works\n\nThis workflow prepares clean, LLM-ready Markdown from two common RAG knowledge sources in parallel: JavaScript-rendered webpages (via headless Chromium with boilerplate stripped) and PDF/Office/image documents (with automatic Tesseract OCR fallback).\n\n### Setup\n\n- Get a free 100-credit/month RenderForge API key at https://edge.lonestarrust.com/#pricing.\n- Open both **Post Webpage to Markdown API** and **Post Document OCR API** and replace `YOUR_RENDERFORGE_API_KEY` in the `X-API-Key` header.\n- Update the `url` values in each node's JSON body to point at your target webpage and PDF, DOCX, XLSX, PPTX, or image URL.\n- Click **Execute workflow** to receive structured Markdown, page counts, word counts, and estimated token counts.\n\n### Customization\n\nFeed the extracted `markdown` fields straight into your AI Agent, text splitter, or vector database (Pinecone, Qdrant, Supabase), or toggle `include_images` and `main_content_only` as needed.",
+        "width": 480,
+        "height": 768
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-384, -80],
+      "id": "rag-note-overview",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Start ingestion run\n\nManual trigger that dispatches webpage and document conversion requests simultaneously.",
+        "width": 224,
+        "height": 320,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 144],
+      "id": "rag-note-trigger",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Parallel Chromium & OCR conversion\n\nRenders JS webpages and converts PDF/Office/image files (with OCR fallback) into clean Markdown.",
+        "width": 320,
+        "height": 656,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [448, -80],
+      "id": "rag-note-convert",
+      "name": "Sticky Note2"
+    },
+    {
       "parameters": {},
       "id": "manual-trigger",
-      "name": "When clicking Execute Workflow",
+      "name": "Manual Workflow Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [220, 300]
@@ -28,10 +66,10 @@
         "options": {}
       },
       "id": "web-to-md",
-      "name": "Webpage to Markdown",
+      "name": "Post Webpage to Markdown API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 180]
+      "position": [544, 160]
     },
     {
       "parameters": {
@@ -52,23 +90,23 @@
         "options": {}
       },
       "id": "doc-to-md",
-      "name": "Document OCR to Markdown",
+      "name": "Post Document OCR API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 420]
+      "position": [544, 416]
     }
   ],
   "connections": {
-    "When clicking Execute Workflow": {
+    "Manual Workflow Trigger": {
       "main": [
         [
           {
-            "node": "Webpage to Markdown",
+            "node": "Post Webpage to Markdown API",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Document OCR to Markdown",
+            "node": "Post Document OCR API",
             "type": "main",
             "index": 0
           }

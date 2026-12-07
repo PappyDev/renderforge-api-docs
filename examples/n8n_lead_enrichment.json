@@ -2,62 +2,97 @@
   "name": "RenderForge B2B Lead Enrichment (Contacts + Tech Stack)",
   "nodes": [
     {
-      "parameters": {},
-      "id": "manual-trigger",
-      "name": "When clicking Execute Workflow",
-      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {
+        "content": "## RenderForge B2B Lead Enrichment (Contacts + Tech Stack)\n\n### How it works\n\nThis workflow enriches a company website on demand with B2B lead intelligence using two parallel RenderForge API requests. It starts from a manual trigger, sets a target website URL, simultaneously calls the Contact & Social Extractor (including Contact and About pages) and the Tech Stack Detector, and merges both JSON payloads into one combined lead record.\n\n### Setup\n\n- Get a free 100-credit/month RenderForge API key at https://edge.lonestarrust.com/#pricing (or subscribe directly for higher monthly quotas).\n- Open both **Post to Extract Contacts API** and **Post to Tech Stack API** and replace `YOUR_RENDERFORGE_API_KEY` in the `X-API-Key` header.\n- Update `target_url` inside the **Set Target URL** node to the company website you want to enrich.\n- Click **Execute workflow** to run both requests and inspect the combined output.\n\n### Customization\n\nReplace the manual trigger with a Google Sheets, HubSpot, Webhook, or CRM node to enrich leads in bulk, or set `render_js` to `true` in the JSON bodies for JavaScript-heavy SPAs.",
+        "width": 480,
+        "height": 768
+      },
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [-384, -80],
+      "id": "a836f733-006d-4530-8e7c-3cf5ae81ba98",
+      "name": "Sticky Note"
     },
     {
       "parameters": {
+        "content": "## Start and target setup\n\nManual entry point that initializes the workflow and sets the company website URL passed downstream.",
+        "width": 416,
+        "height": 320,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [176, 144],
+      "id": "3d1b428d-7026-44fd-94a3-24e9bca3f9c4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Parallel enrichment requests\n\nRuns contact/social extraction and technology fingerprinting in parallel against RenderForge.",
+        "width": 240,
+        "height": 656,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [656, -80],
+      "id": "7c4e7ebd-b951-412e-9ebc-99adab318181",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Merge enrichment data\n\nCombines the contact, social link, and technology stack payloads into one lead record.",
+        "width": 240,
+        "height": 336,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [944, 128],
+      "id": "cc646df5-ba71-45fc-8907-5f47d16c9718",
+      "name": "Sticky Note3"
+    },
+    {
+      "id": "manual-trigger",
+      "name": "Manual Workflow Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [220, 300],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "set-target-url",
+      "name": "Set Target URL",
+      "type": "n8n-nodes-base.set",
+      "position": [440, 300],
+      "parameters": {
+        "options": {},
         "assignments": {
           "assignments": [
             {
               "id": "target-url",
               "name": "target_url",
-              "value": "https://apify.com",
-              "type": "string"
+              "type": "string",
+              "value": "https://apify.com"
             }
           ]
-        },
-        "options": {}
+        }
       },
-      "id": "set-target-url",
-      "name": "Set Company URL",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [440, 300]
+      "typeVersion": 3.4
     },
     {
-      "parameters": {
-        "method": "POST",
-        "url": "https://edge.lonestarrust.com/v1/extract-contacts",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-Key",
-              "value": "YOUR_RENDERFORGE_API_KEY"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"url\": \"{{ $json.target_url }}\",\n  \"crawl_contact_pages\": true,\n  \"render_js\": false\n}",
-        "options": {}
-      },
       "id": "extract-contacts",
-      "name": "Extract Contacts & Socials",
+      "name": "Post to Extract Contacts API",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [700, 180]
-    },
-    {
+      "position": [700, 180],
       "parameters": {
+        "url": "https://edge.lonestarrust.com/v1/extract-contacts",
         "method": "POST",
-        "url": "https://edge.lonestarrust.com/v1/tech-stack",
+        "options": {},
+        "jsonBody": "={\n  \"url\": \"{{ $json.target_url }}\",\n  \"crawl_contact_pages\": true,\n  \"render_js\": false\n}",
+        "sendBody": true,
         "sendHeaders": true,
+        "specifyBody": "json",
         "headerParameters": {
           "parameters": [
             {
@@ -65,75 +100,91 @@
               "value": "YOUR_RENDERFORGE_API_KEY"
             }
           ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"url\": \"{{ $json.target_url }}\",\n  \"render_js\": false\n}",
-        "options": {}
+        }
       },
-      "id": "detect-tech-stack",
-      "name": "Detect Tech Stack",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [700, 420]
+      "typeVersion": 4.2
     },
     {
+      "id": "detect-tech-stack",
+      "name": "Post to Tech Stack API",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [700, 420],
+      "parameters": {
+        "url": "https://edge.lonestarrust.com/v1/tech-stack",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={\n  \"url\": \"{{ $json.target_url }}\",\n  \"render_js\": false\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_RENDERFORGE_API_KEY"
+            }
+          ]
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "merge-enrichment",
+      "name": "Merge Enrichment Results",
+      "type": "n8n-nodes-base.merge",
+      "position": [992, 304],
       "parameters": {
         "mode": "combine",
-        "combinationMode": "mergeByPosition",
-        "options": {}
+        "options": {},
+        "combinationMode": "mergeByPosition"
       },
-      "id": "merge-enrichment",
-      "name": "Merge Enrichment Data",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 3,
-      "position": [960, 300]
+      "typeVersion": 3
     }
   ],
   "connections": {
-    "When clicking Execute Workflow": {
+    "Manual Workflow Trigger": {
       "main": [
         [
           {
-            "node": "Set Company URL",
+            "node": "Set Target URL",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Company URL": {
+    "Set Target URL": {
       "main": [
         [
           {
-            "node": "Extract Contacts & Socials",
+            "node": "Post to Extract Contacts API",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Detect Tech Stack",
+            "node": "Post to Tech Stack API",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Extract Contacts & Socials": {
+    "Post to Extract Contacts API": {
       "main": [
         [
           {
-            "node": "Merge Enrichment Data",
+            "node": "Merge Enrichment Results",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Detect Tech Stack": {
+    "Post to Tech Stack API": {
       "main": [
         [
           {
-            "node": "Merge Enrichment Data",
+            "node": "Merge Enrichment Results",
             "type": "main",
             "index": 1
           }

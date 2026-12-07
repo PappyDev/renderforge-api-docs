@@ -2,9 +2,60 @@
   "name": "RenderForge Automated Technical SEO & SSL Audit",
   "nodes": [
     {
+      "parameters": {
+        "content": "## RenderForge Automated Technical SEO & SSL Audit\n\n### How it works\n\nThis workflow runs a comprehensive technical SEO, TLS certificate, DNS, and broken-link audit on a target webpage via RenderForge. When the returned SEO score falls below 80, it routes down the true branch and formats a ready-to-send alert summary listing the failing checks.\n\n### Setup\n\n- Get a free 100-credit/month RenderForge API key at https://edge.lonestarrust.com/#pricing.\n- Open **Post to SEO Audit API** and replace `YOUR_RENDERFORGE_API_KEY` in the `X-API-Key` header.\n- Update the `url` property inside the **Post to SEO Audit API** JSON body to the site you want to monitor (`check_links` and `check_ssl_dns` default to `true`).\n- Click **Execute workflow** to inspect the score, meta/OpenGraph tags, SSL expiry, DNS records, and broken links.\n\n### Customization\n\nSwap the manual trigger for a weekly **Schedule Trigger** node, adjust the `< 80` threshold inside **Check Score Below 80**, or connect Slack, Discord, or Gmail after **Format Alert Summary**.",
+        "width": 480,
+        "height": 768
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-384, -80],
+      "id": "seo-note-overview",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Manual audit trigger\n\nStarts an on-demand technical SEO, SSL, and broken-link check (swap for a Schedule node for weekly monitoring).",
+        "width": 224,
+        "height": 320,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 144],
+      "id": "seo-note-trigger",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Run technical SEO audit\n\nCalls RenderForge `/v1/seo-audit` to inspect SEO score, meta tags, TLS expiry, DNS IPs, and broken links.",
+        "width": 240,
+        "height": 320,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [416, 144],
+      "id": "seo-note-request",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Score threshold & alert\n\nChecks if the SEO score is under 80 and formats a concise alert message for Slack or email.",
+        "width": 480,
+        "height": 368,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [688, 96],
+      "id": "seo-note-alert",
+      "name": "Sticky Note3"
+    },
+    {
       "parameters": {},
       "id": "manual-trigger",
-      "name": "When clicking Execute Workflow",
+      "name": "Manual Workflow Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [220, 300]
@@ -28,10 +79,10 @@
         "options": {}
       },
       "id": "seo-audit",
-      "name": "Run Technical SEO & SSL Audit",
+      "name": "Post to SEO Audit API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 300]
+      "position": [480, 300]
     },
     {
       "parameters": {
@@ -57,10 +108,10 @@
         "options": {}
       },
       "id": "check-score",
-      "name": "Score Below 80?",
+      "name": "Check Score Below 80",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [700, 300]
+      "position": [752, 300]
     },
     {
       "parameters": {
@@ -80,33 +131,33 @@
       "name": "Format Alert Summary",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [940, 220]
+      "position": [992, 240]
     }
   ],
   "connections": {
-    "When clicking Execute Workflow": {
+    "Manual Workflow Trigger": {
       "main": [
         [
           {
-            "node": "Run Technical SEO & SSL Audit",
+            "node": "Post to SEO Audit API",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Run Technical SEO & SSL Audit": {
+    "Post to SEO Audit API": {
       "main": [
         [
           {
-            "node": "Score Below 80?",
+            "node": "Check Score Below 80",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Score Below 80?": {
+    "Check Score Below 80": {
       "main": [
         [
           {
