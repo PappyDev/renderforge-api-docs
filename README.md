@@ -51,6 +51,9 @@ https://edge.lonestarrust.com/mcp
 - `seo_audit` — Run technical SEO, SSL, DNS, and broken-link audits
 - `extract_tables` — Extract HTML tables as JSON rows, JSON-LD blocks, and links
 
+- **Glama MCP Connector & Inspector (Grade A · 8 Tools):**  
+  https://glama.ai/mcp/connectors/io.github.PappyDev/renderforge — Browse tool schemas, check live uptime, or test tools interactively with [Glama MCP Inspector](https://glama.ai/mcp/inspector).
+
 ### Claude Desktop / Cursor / Windsurf / Antigravity Config
 
 Copy [`mcp.json`](./mcp.json) into your MCP client configuration and replace `YOUR_RENDERFORGE_API_KEY`:
@@ -77,7 +80,10 @@ Ready-to-run client scripts live in [`examples/`](./examples):
 - **cURL (`POST`, `GET`, & MCP):** [`examples/curl.sh`](./examples/curl.sh)
 - **Python 3 (zero external dependencies):** [`examples/python_example.py`](./examples/python_example.py)
 - **Node.js 18+ (`fetch`):** [`examples/node_example.mjs`](./examples/node_example.mjs)
-- **n8n HTTP Request Workflow:** [`examples/n8n_http_node.json`](./examples/n8n_http_node.json)
+- **n8n HTTP Request Workflow (URL -> Markdown):** [`examples/n8n_http_node.json`](./examples/n8n_http_node.json)
+- **n8n B2B Lead Enrichment (Contacts + Tech Stack):** [`examples/n8n_lead_enrichment.json`](./examples/n8n_lead_enrichment.json)
+- **n8n Technical SEO & SSL Audit Alert:** [`examples/n8n_seo_audit_report.json`](./examples/n8n_seo_audit_report.json)
+- **n8n RAG Ingestion (Webpage + PDF OCR -> Markdown):** [`examples/n8n_rag_web_and_pdf_to_markdown.json`](./examples/n8n_rag_web_and_pdf_to_markdown.json)
 - **Full OpenAPI 3.0.3 Spec:** [`openapi.yaml`](./openapi.yaml)
 
 ```bash
