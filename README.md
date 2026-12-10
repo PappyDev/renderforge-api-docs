@@ -28,6 +28,10 @@ All endpoints accept both **`POST` (JSON body)** and **`GET` (query parameters)*
 | **Tech Stack & Security Detector** | `POST` / `GET` `/v1/tech-stack` | 1 | Fingerprints CMS, ecommerce platform, frontend frameworks, analytics, marketing tools, payments, CDNs, web servers, and HTTP security headers. |
 | **Technical SEO & SSL Audit** | `POST` / `GET` `/v1/seo-audit` | 1 | Scores technical SEO (0–100), issues, meta/OG/Twitter tags, headings, JSON-LD types, `robots.txt`/sitemaps, TLS certificate expiry, DNS IPs, and broken links. |
 | **HTML Table & JSON-LD Extractor** | `POST` / `GET` `/v1/extract-tables` | 1 | Extracts HTML tables as structured JSON rows, JSON-LD schema blocks, OpenGraph tags, and deduplicated links. |
+| **Email & Domain Verification (RDAP)** | `POST` / `GET` `/v1/verify-email` | 1 | Checks email syntax, disposable/free/role status, mail provider, MX/A/SPF/DMARC DNS records, and RDAP registration age/registrar. |
+| **SEC EDGAR Filings & XBRL** | `POST` / `GET` `/v1/sec-filings` | 2 | Fetches SEC EDGAR filings (`10-K`/`10-Q`/`8-K`/`4`), XBRL financial highlights, and optional Markdown + financial table extraction. |
+| **Invoice & Receipt OCR Parser** | `POST` / `GET` `/v1/parse-invoice` | 2 | Parses PDF/image invoices or raw text (with OCR fallback) into structured vendor, invoice #, dates, tax, totals, and line items. |
+| **FX, Metals & Treasury Market Data** | `POST` / `GET` `/v1/market-data` | 1 | Returns normalized live ECB FX rates, Gold/Silver/Platinum/Palladium/Copper spot prices, US Treasury yields, and crypto spot rates. |
 | **Account Credit Usage** | `GET /v1/usage` | 0 | Returns current plan, rate limit, monthly credit allowance, used credits, and reset timestamp. |
 | **Service Health** | `GET /health` | 0 | Unauthenticated readiness check for API, Redis, Gotenberg, and Chromium. |
 
@@ -41,7 +45,7 @@ RenderForge exposes a hosted **Streamable HTTP** MCP server at:
 https://edge.lonestarrust.com/mcp
 ```
 
-**Available MCP Tools (8):**
+**Available MCP Tools (12):**
 - `url_to_markdown` — Convert any public URL to clean Markdown via headless Chromium
 - `doc_to_markdown` — Extract Markdown (with OCR) from PDF, DOCX, XLSX, PPTX, or image URLs
 - `html_to_pdf` — Render HTML/CSS or a public URL into a base64 PDF
@@ -50,8 +54,12 @@ https://edge.lonestarrust.com/mcp
 - `detect_tech_stack` — Fingerprint CMS, frameworks, analytics, CDNs, and security headers
 - `seo_audit` — Run technical SEO, SSL, DNS, and broken-link audits
 - `extract_tables` — Extract HTML tables as JSON rows, JSON-LD blocks, and links
+- `verify_email` — Verify email syntax, disposable/free/role status, MX/SPF/DMARC, and RDAP registration
+- `sec_filings` — Retrieve SEC EDGAR filings, XBRL financials, and filing Markdown/tables
+- `parse_invoice` — Parse PDF/image invoices or text into structured vendor, totals, and line items
+- `market_data` — Fetch live ECB FX, Gold/Silver/Copper spot metals, US Treasury yields, and crypto rates
 
-- **Glama MCP Connector & Inspector (Grade A · 8 Tools):**  
+- **Glama MCP Connector & Inspector (Grade A · MCP Inspector):**  
   https://glama.ai/mcp/connectors/io.github.PappyDev/renderforge — Browse tool schemas, check live uptime, or test tools interactively with [Glama MCP Inspector](https://glama.ai/mcp/inspector).
 
 ### Claude Desktop / Cursor / Windsurf / Antigravity Config
