@@ -56,7 +56,19 @@ https://edge.lonestarrust.com/mcp
 
 ### Claude Desktop / Cursor / Windsurf / Antigravity Config
 
-Copy [`mcp.json`](./mcp.json) into your MCP client configuration and replace `YOUR_RENDERFORGE_API_KEY`:
+**Try immediately with 5 free tool calls/day per IP — no API key required.** Connect with just the URL:
+
+```json
+{
+  "mcpServers": {
+    "renderforge": {
+      "url": "https://edge.lonestarrust.com/mcp"
+    }
+  }
+}
+```
+
+For higher monthly quotas (starting with a free 100-credit/month key at https://edge.lonestarrust.com/#pricing), copy [`mcp.json`](./mcp.json) and add your `X-API-Key` header:
 
 ```json
 {
