@@ -1,88 +1,237 @@
 {
-  "name": "RenderForge Automated Technical SEO & SSL Audit",
+  "name": "RenderForge Weekly SEO, SSL Expiry & Broken Link Monitor with PDF Reports",
   "nodes": [
     {
       "parameters": {
-        "content": "## RenderForge Automated Technical SEO & SSL Audit\n\n### How it works\n\nThis workflow runs a comprehensive technical SEO, TLS certificate, DNS, and broken-link audit on a target webpage via RenderForge. When the returned SEO score falls below 80, it routes down the true branch and formats a ready-to-send alert summary listing the failing checks.\n\n### Setup\n\n- Get a free 100-credit/month RenderForge API key at https://edge.lonestarrust.com/#pricing.\n- Open **Post to SEO Audit API** and replace `YOUR_RENDERFORGE_API_KEY` in the `X-API-Key` header.\n- Update the `url` property inside the **Post to SEO Audit API** JSON body to the site you want to monitor (`check_links` and `check_ssl_dns` default to `true`).\n- Click **Execute workflow** to inspect the score, meta/OpenGraph tags, SSL expiry, DNS records, and broken links.\n\n### Customization\n\nSwap the manual trigger for a weekly **Schedule Trigger** node, adjust the `< 80` threshold inside **Check Score Below 80**, or connect Slack, Discord, or Gmail after **Format Alert Summary**.",
+        "content": "## Weekly Website SEO, SSL & Broken-Link Monitor\n\n### How it works\nThis workflow helps agencies and site reliability teams catch SEO regressions, expiring TLS certificates, and broken links automatically every Monday. It reads active client domains from Google Sheets, loops through each site, runs a RenderForge technical SEO and SSL audit, and evaluates risk thresholds. Failing sites trigger a styled PDF executive report emailed via Gmail, while every audit snapshot is appended to a historical Google Sheet log. Appending timestamped audit rows preserves trend history across weekly runs.\n\n### Setup\n1. Create a **Header Auth** credential in n8n with header name `X-API-Key` and your RenderForge API key (free 100-credit plan at https://edge.lonestarrust.com/#pricing), and attach it to both HTTP Request nodes.\n2. Connect your **Google Sheets** and **Gmail** credentials.\n3. Create a spreadsheet with `Monitored Sites` (`url`, `enabled`) and `Audit History` tabs.\n4. In **Configure Audit Thresholds**, replace `YOUR_GOOGLE_SHEET_ID` and `alerts@example.com`, and tune `min_seo_score` or `ssl_warning_days`.\n5. Test one passing site, one failing site, and an unreachable URL before enabling the schedule.\n\n### Customization\nAdjust the cron schedule, add a Slack alert node after **Email Client PDF Audit**, or disable link probing (`check_links: false`) for faster checks. Public HTTP/HTTPS sites only.",
         "width": 480,
-        "height": 768
+        "height": 760
       },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [-384, -80],
       "id": "seo-note-overview",
-      "name": "Sticky Note"
-    },
-    {
-      "parameters": {
-        "content": "## Manual audit trigger\n\nStarts an on-demand technical SEO, SSL, and broken-link check (swap for a Schedule node for weekly monitoring).",
-        "width": 224,
-        "height": 320,
-        "color": 7
-      },
+      "name": "Workflow Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [160, 144],
-      "id": "seo-note-trigger",
-      "name": "Sticky Note1"
+      "position": [-560, -80]
     },
     {
       "parameters": {
-        "content": "## Run technical SEO audit\n\nCalls RenderForge `/v1/seo-audit` to inspect SEO score, meta tags, TLS expiry, DNS IPs, and broken links.",
-        "width": 240,
-        "height": 320,
+        "content": "## Schedule & load monitored sites\nTriggers weekly on Monday mornings, loads threshold settings, and filters active domains from Google Sheets.",
+        "width": 960,
+        "height": 400,
         "color": 7
       },
+      "id": "seo-note-intake",
+      "name": "Section Schedule And Load",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [416, 144],
-      "id": "seo-note-request",
-      "name": "Sticky Note2"
+      "position": [0, 20]
     },
     {
       "parameters": {
-        "content": "## Score threshold & alert\n\nChecks if the SEO score is under 80 and formats a concise alert message for Slack or email.",
+        "content": "## Audit each site & evaluate risk\nLoops one site at a time, calls RenderForge SEO/SSL audit, and flags low scores, expiring TLS certs, or broken links.",
+        "width": 1020,
+        "height": 400,
+        "color": 7
+      },
+      "id": "seo-note-audit",
+      "name": "Section Audit And Risk",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [980, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Render executive PDF report\nBuilds an HTML audit brief for failing sites and converts it into a PDF attachment.",
         "width": 480,
-        "height": 368,
+        "height": 360,
         "color": 7
       },
+      "id": "seo-note-pdf",
+      "name": "Section PDF Report",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [688, 96],
-      "id": "seo-note-alert",
-      "name": "Sticky Note3"
+      "position": [2020, -60]
     },
     {
-      "parameters": {},
-      "id": "manual-trigger",
-      "name": "Manual Workflow Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {
+        "content": "## Verify alert recipient email\nReplace `alerts@example.com` in **Configure Audit Thresholds** before activating weekly report emails.",
+        "width": 260,
+        "height": 360,
+        "color": 3
+      },
+      "id": "seo-note-warning",
+      "name": "Warning Email Recipient",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [2520, -60]
+    },
+    {
+      "parameters": {
+        "content": "## Log history & continue loop\nRecords every audit snapshot to Google Sheets and advances the batch loop.",
+        "width": 260,
+        "height": 400,
+        "color": 7
+      },
+      "id": "seo-note-log",
+      "name": "Section Log And Loop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2800, 20]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [1],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "run-weekly-audit-schedule",
+      "name": "Run Weekly Audit Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [40, 240]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "seo-min-score",
+              "name": "min_seo_score",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "seo-ssl-days",
+              "name": "ssl_warning_days",
+              "value": 21,
+              "type": "number"
+            },
+            {
+              "id": "seo-email",
+              "name": "alert_recipient_email",
+              "value": "alerts@example.com",
+              "type": "string"
+            },
+            {
+              "id": "seo-sheet-id",
+              "name": "google_sheet_id",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "configure-audit-thresholds",
+      "name": "Configure Audit Thresholds",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 240]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Monitored Sites"
+        },
+        "options": {}
+      },
+      "id": "read-monitored-websites",
+      "name": "Read Monitored Websites",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [540, 240]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "url-not-empty",
+              "leftValue": "={{ String($json.url || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "site-enabled",
+              "leftValue": "={{ String($json.enabled ?? 'true').toLowerCase() }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-active-websites",
+      "name": "Filter Active Websites",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [780, 240]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "loop-over-monitored-sites",
+      "name": "Loop Over Monitored Sites",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1040, 240]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://edge.lonestarrust.com/v1/seo-audit",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-Key",
-              "value": "YOUR_RENDERFORGE_API_KEY"
-            }
-          ]
-        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"url\": \"https://edge.lonestarrust.com/\",\n  \"check_links\": true,\n  \"check_ssl_dns\": true\n}",
+        "jsonBody": "={\n  \"url\": \"{{ $json.url }}\",\n  \"check_links\": true,\n  \"check_ssl_dns\": true\n}",
         "options": {}
       },
-      "id": "seo-audit",
-      "name": "Post to SEO Audit API",
+      "id": "run-technical-seo-audit",
+      "name": "Run Technical SEO & SSL Audit",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [1300, 240],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.item.json || {};\nconst cfg = $('Configure Audit Thresholds').first().json || {};\nconst siteRow = $('Loop Over Monitored Sites').item.json || {};\nconst minScore = Number(cfg.min_seo_score ?? 80);\nconst sslWarnDays = Number(cfg.ssl_warning_days ?? 21);\nconst targetUrl = d.final_url || d.url || siteRow.url || '';\n\nif (d.error) {\n  return {\n    json: {\n      url: targetUrl,\n      score: 0,\n      http_status: 0,\n      ssl_valid: false,\n      ssl_days_remaining: null,\n      broken_links_count: 0,\n      issues: [String(d.error)],\n      issues_summary: String(d.error),\n      alert_required: true,\n      severity: 'critical',\n      alert_reasons: ['SEO audit endpoint failed or timed out'],\n      checked_at: new Date().toISOString(),\n    },\n  };\n}\n\nconst score = Number(d.score ?? 0);\nconst sslValid = d.ssl?.valid ?? null;\nconst sslDays = typeof d.ssl?.days_remaining === 'number' ? d.ssl.days_remaining : null;\nconst broken = Array.isArray(d.broken_links) ? d.broken_links : [];\nconst issues = Array.isArray(d.issues) ? d.issues : [];\nconst reasons = [];\n\nif (score < minScore) reasons.push(`SEO score ${score} below ${minScore}`);\nif (sslValid === false) reasons.push('TLS certificate invalid');\nif (sslDays !== null && sslDays < sslWarnDays) reasons.push(`SSL expires in ${sslDays} days`);\nif (broken.length > 0) reasons.push(`${broken.length} broken link(s) detected`);\n\nconst alertRequired = reasons.length > 0;\nconst severity = sslValid === false || score < 50 ? 'critical' : (alertRequired ? 'warning' : 'healthy');\n\nreturn {\n  json: {\n    url: targetUrl,\n    score,\n    http_status: d.http_status ?? 200,\n    ssl_valid: sslValid,\n    ssl_days_remaining: sslDays,\n    broken_links_count: broken.length,\n    broken_links: broken,\n    issues,\n    issues_summary: issues.join('; ') || 'None',\n    alert_required: alertRequired,\n    severity,\n    alert_reasons: reasons,\n    checked_at: new Date().toISOString(),\n  },\n};"
+      },
+      "id": "evaluate-audit-ssl-risk",
+      "name": "Evaluate Audit & SSL Risk",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, 240]
     },
     {
       "parameters": {
@@ -94,12 +243,13 @@
           },
           "conditions": [
             {
-              "id": "score-threshold",
-              "leftValue": "={{ $json.score }}",
-              "rightValue": 80,
+              "id": "alert-required-check",
+              "leftValue": "={{ $json.alert_required }}",
+              "rightValue": true,
               "operator": {
-                "type": "number",
-                "operation": "lt"
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
               }
             }
           ],
@@ -107,69 +257,149 @@
         },
         "options": {}
       },
-      "id": "check-score",
-      "name": "Check Score Below 80",
+      "id": "needs-alert-pdf-report",
+      "name": "Needs Alert & PDF Report?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [752, 300]
+      "position": [1820, 240]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "alert-summary",
-              "name": "alert_summary",
-              "value": "=SEO alert for {{ $json.url }}: score {{ $json.score }}/100 | issues: {{ ($json.issues || []).join(', ') }}",
-              "type": "string"
+        "jsCode": "const d = $input.item.json;\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst reasonsHtml = (d.alert_reasons || []).map((r) => `<li>${esc(r)}</li>`).join('') || '<li>None</li>';\nconst issuesHtml = (d.issues || []).map((i) => `<li>${esc(i)}</li>`).join('') || '<li>No issues</li>';\nconst htmlReport = `<!doctype html><html><body style=\"font-family:sans-serif;margin:28px;color:#0f172a\">\n  <h1>SEO &amp; SSL Alert Report</h1>\n  <p><strong>Site:</strong> ${esc(d.url)} | <strong>Severity:</strong> ${esc(d.severity).toUpperCase()}</p>\n  <p><strong>SEO Score:</strong> ${esc(d.score)}/100 | <strong>HTTP:</strong> ${esc(d.http_status)} | <strong>SSL Days Left:</strong> ${esc(d.ssl_days_remaining ?? 'N/A')}</p>\n  <h3>Alert Triggers</h3><ul>${reasonsHtml}</ul>\n  <h3>Detected Issues</h3><ul>${issuesHtml}</ul>\n  <p style=\"font-size:11px;color:#64748b\">Checked at ${esc(d.checked_at)}</p>\n</body></html>`;\nreturn { json: { ...d, html_report: htmlReport } };"
+      },
+      "id": "build-client-audit-html",
+      "name": "Build Client Audit HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2060, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://edge.lonestarrust.com/v1/html-to-pdf",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"html\": {{ JSON.stringify($json.html_report) }},\n  \"landscape\": false,\n  \"print_background\": true\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
             }
-          ]
+          }
+        }
+      },
+      "id": "render-executive-pdf-report",
+      "name": "Render Executive PDF Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2300, 100],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Configure Audit Thresholds').first().json.alert_recipient_email }}",
+        "subject": "=[SEO Alert - {{ $('Evaluate Audit & SSL Risk').item.json.severity.toUpperCase() }}] {{ $('Evaluate Audit & SSL Risk').item.json.url }} ({{ $('Evaluate Audit & SSL Risk').item.json.score }}/100)",
+        "emailType": "text",
+        "message": "=Site: {{ $('Evaluate Audit & SSL Risk').item.json.url }}\nSEO Score: {{ $('Evaluate Audit & SSL Risk').item.json.score }}/100\nSSL Days Remaining: {{ $('Evaluate Audit & SSL Risk').item.json.ssl_days_remaining ?? 'N/A' }}\nBroken Links: {{ $('Evaluate Audit & SSL Risk').item.json.broken_links_count }}\nTriggers: {{ ($('Evaluate Audit & SSL Risk').item.json.alert_reasons || []).join('; ') }}\nIssues: {{ $('Evaluate Audit & SSL Risk').item.json.issues_summary }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "id": "email-client-pdf-audit",
+      "name": "Email Client PDF Audit",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [2560, 100],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Configure Audit Thresholds').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Audit History"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "checked_at": "={{ $('Evaluate Audit & SSL Risk').item.json.checked_at }}",
+            "url": "={{ $('Evaluate Audit & SSL Risk').item.json.url }}",
+            "score": "={{ $('Evaluate Audit & SSL Risk').item.json.score }}",
+            "severity": "={{ $('Evaluate Audit & SSL Risk').item.json.severity }}",
+            "ssl_days_remaining": "={{ $('Evaluate Audit & SSL Risk').item.json.ssl_days_remaining }}",
+            "broken_links_count": "={{ $('Evaluate Audit & SSL Risk').item.json.broken_links_count }}",
+            "issues_summary": "={{ $('Evaluate Audit & SSL Risk').item.json.issues_summary }}"
+          }
         },
         "options": {}
       },
-      "id": "format-alert",
-      "name": "Format Alert Summary",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [992, 240]
+      "id": "log-audit-history-sheet",
+      "name": "Log Audit History to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2840, 240]
     }
   ],
   "connections": {
-    "Manual Workflow Trigger": {
+    "Run Weekly Audit Schedule": {
+      "main": [[{ "node": "Configure Audit Thresholds", "type": "main", "index": 0 }]]
+    },
+    "Configure Audit Thresholds": {
+      "main": [[{ "node": "Read Monitored Websites", "type": "main", "index": 0 }]]
+    },
+    "Read Monitored Websites": {
+      "main": [[{ "node": "Filter Active Websites", "type": "main", "index": 0 }]]
+    },
+    "Filter Active Websites": {
+      "main": [[{ "node": "Loop Over Monitored Sites", "type": "main", "index": 0 }]]
+    },
+    "Loop Over Monitored Sites": {
       "main": [
-        [
-          {
-            "node": "Post to SEO Audit API",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [],
+        [{ "node": "Run Technical SEO & SSL Audit", "type": "main", "index": 0 }]
       ]
     },
-    "Post to SEO Audit API": {
+    "Run Technical SEO & SSL Audit": {
+      "main": [[{ "node": "Evaluate Audit & SSL Risk", "type": "main", "index": 0 }]]
+    },
+    "Evaluate Audit & SSL Risk": {
+      "main": [[{ "node": "Needs Alert & PDF Report?", "type": "main", "index": 0 }]]
+    },
+    "Needs Alert & PDF Report?": {
       "main": [
-        [
-          {
-            "node": "Check Score Below 80",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Build Client Audit HTML", "type": "main", "index": 0 }],
+        [{ "node": "Log Audit History to Sheet", "type": "main", "index": 0 }]
       ]
     },
-    "Check Score Below 80": {
-      "main": [
-        [
-          {
-            "node": "Format Alert Summary",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        []
-      ]
+    "Build Client Audit HTML": {
+      "main": [[{ "node": "Render Executive PDF Report", "type": "main", "index": 0 }]]
+    },
+    "Render Executive PDF Report": {
+      "main": [[{ "node": "Email Client PDF Audit", "type": "main", "index": 0 }]]
+    },
+    "Email Client PDF Audit": {
+      "main": [[{ "node": "Log Audit History to Sheet", "type": "main", "index": 0 }]]
+    },
+    "Log Audit History to Sheet": {
+      "main": [[{ "node": "Loop Over Monitored Sites", "type": "main", "index": 0 }]]
     }
   },
   "active": false,
-  "settings": {}
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

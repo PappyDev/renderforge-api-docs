@@ -1,119 +1,398 @@
 {
-  "name": "RenderForge RAG Ingestion (Webpage + PDF OCR to Markdown)",
+  "name": "RenderForge Multi-Format RAG Ingestion (Web + PDF OCR to Vector DB)",
   "nodes": [
     {
       "parameters": {
-        "content": "## RenderForge RAG Ingestion (Webpage + PDF OCR to Markdown)\n\n### How it works\n\nThis workflow prepares clean, LLM-ready Markdown from two common RAG knowledge sources in parallel: JavaScript-rendered webpages (via headless Chromium with boilerplate stripped) and PDF/Office/image documents (with automatic Tesseract OCR fallback).\n\n### Setup\n\n- Get a free 100-credit/month RenderForge API key at https://edge.lonestarrust.com/#pricing.\n- Open both **Post Webpage to Markdown API** and **Post Document OCR API** and replace `YOUR_RENDERFORGE_API_KEY` in the `X-API-Key` header.\n- Update the `url` values in each node's JSON body to point at your target webpage and PDF, DOCX, XLSX, PPTX, or image URL.\n- Click **Execute workflow** to receive structured Markdown, page counts, word counts, and estimated token counts.\n\n### Customization\n\nFeed the extracted `markdown` fields straight into your AI Agent, text splitter, or vector database (Pinecone, Qdrant, Supabase), or toggle `include_images` and `main_content_only` as needed.",
+        "content": "## Multi-Format RAG Knowledge Base Ingestion\n\n### How it works\nThis workflow gives AI engineering teams a single webhook pipeline for ingesting both JavaScript-rendered webpages and PDF/Office/image documents. It validates incoming URLs, routes document extensions (`.pdf`, `.docx`, `.xlsx`, `.pptx`, `.csv`, `.txt`, images) to RenderForge OCR while rendering webpages in headless Chromium, splits extracted Markdown along headings into overlapping chunks with deterministic content-hashed `chunk_id` values, upserts chunks to your vector endpoint, and returns a structured summary. Deterministic `chunk_id` hashes keep repeated ingestion runs idempotent.\n\n### Setup\n1. Create a **Header Auth** credential in n8n (`X-API-Key`) with your RenderForge key (https://edge.lonestarrust.com/#pricing) and attach it to both conversion nodes.\n2. Attach your vector database **Header Auth** credential to **Upsert Chunks to Vector DB**.\n3. In **Configure RAG Pipeline Settings**, replace `https://YOUR_VECTOR_DB_ENDPOINT/upsert` and tune `chunk_size_chars`, `chunk_overlap_chars`, and `collection_name`.\n4. POST `{\"urls\": [\"https://example.com\", \"https://example.com/spec.pdf\"]}` to the webhook and test empty/invalid URLs too.\n\n### Customization\nSwap the webhook trigger for a Google Drive or Notion trigger, or adjust `main_content_only` on webpage renders. Documents are capped at 20 MB.",
         "width": 480,
-        "height": 768
+        "height": 760
       },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [-384, -80],
       "id": "rag-note-overview",
-      "name": "Sticky Note"
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-560, -80]
     },
     {
       "parameters": {
-        "content": "## Start ingestion run\n\nManual trigger that dispatches webpage and document conversion requests simultaneously.",
-        "width": 224,
-        "height": 320,
+        "content": "## Receive & configure sources\nAccepts POST payloads with `url` or `urls[]` and loads chunk size, overlap, and vector endpoint settings.",
+        "width": 460,
+        "height": 400,
         "color": 7
       },
+      "id": "rag-note-intake",
+      "name": "Section Webhook And Config",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [160, 144],
-      "id": "rag-note-trigger",
-      "name": "Sticky Note1"
+      "position": [0, 20]
     },
     {
       "parameters": {
-        "content": "## Parallel Chromium & OCR conversion\n\nRenders JS webpages and converts PDF/Office/image files (with OCR fallback) into clean Markdown.",
-        "width": 320,
-        "height": 656,
+        "content": "## Validate & classify URLs\nFilters private/malformed URLs and splits document files from webpages for the appropriate RenderForge converter.",
+        "width": 500,
+        "height": 400,
         "color": 7
       },
+      "id": "rag-note-classify",
+      "name": "Section Validate And Route",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [448, -80],
+      "position": [480, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Convert web & OCR docs\nRenders JS webpages or extracts PDF/Office scans via OCR.",
+        "width": 280,
+        "height": 560,
+        "color": 7
+      },
       "id": "rag-note-convert",
-      "name": "Sticky Note2"
+      "name": "Section Conversion",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1000, -100]
     },
     {
-      "parameters": {},
-      "id": "manual-trigger",
-      "name": "Manual Workflow Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {
+        "content": "## Chunk & gate vector sync\nSplits Markdown along headings with overlap, builds deterministic `chunk_id` hashes, and skips empty/errored items.",
+        "width": 480,
+        "height": 420,
+        "color": 7
+      },
+      "id": "rag-note-chunk",
+      "name": "Section Chunking",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [1300, -20]
+    },
+    {
+      "parameters": {
+        "content": "## Set vector DB endpoint\nReplace `https://YOUR_VECTOR_DB_ENDPOINT/upsert` and attach your vector DB credential before calling live.",
+        "width": 260,
+        "height": 340,
+        "color": 3
+      },
+      "id": "rag-note-warning",
+      "name": "Warning Vector Endpoint",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1800, -100]
+    },
+    {
+      "parameters": {
+        "content": "## Summarize & respond\nAggregates chunk counts and failed URLs into a structured JSON webhook response.",
+        "width": 480,
+        "height": 380,
+        "color": 7
+      },
+      "id": "rag-note-summary",
+      "name": "Section Summary Response",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2080, 20]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "renderforge-rag-ingest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "receive-ingestion-webhook",
+      "name": "Receive Ingestion Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [40, 240]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rag-chunk-size",
+              "name": "chunk_size_chars",
+              "value": 1500,
+              "type": "number"
+            },
+            {
+              "id": "rag-chunk-overlap",
+              "name": "chunk_overlap_chars",
+              "value": 150,
+              "type": "number"
+            },
+            {
+              "id": "rag-collection",
+              "name": "collection_name",
+              "value": "knowledge_base",
+              "type": "string"
+            },
+            {
+              "id": "rag-vector-url",
+              "name": "vector_upsert_url",
+              "value": "https://YOUR_VECTOR_DB_ENDPOINT/upsert",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "configure-rag-pipeline-settings",
+      "name": "Configure RAG Pipeline Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 240]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rawItems = $input.all().map((i) => i.json || {});\nconst urls = [];\nfor (const item of rawItems) {\n  const payload = item.body || item;\n  if (Array.isArray(payload.urls)) {\n    for (const u of payload.urls) urls.push(String(u ?? '').trim());\n  } else if (payload.url) {\n    urls.push(String(payload.url).trim());\n  }\n}\n\nif (urls.length === 0) {\n  return [{ json: { url: '', source_type: 'invalid', error: 'No URL or urls[] provided in webhook payload.' } }];\n}\n\nconst DOC_EXT_RE = /\\.(pdf|docx|xlsx|pptx|csv|txt|png|jpe?g|webp)$/i;\nconst out = [];\nfor (const raw of urls) {\n  if (!raw) {\n    out.push({ json: { url: '', source_type: 'invalid', error: 'Empty URL entry.' } });\n    continue;\n  }\n  let parsed;\n  try {\n    parsed = new URL(raw);\n  } catch {\n    out.push({ json: { url: raw, source_type: 'invalid', error: 'Malformed URL.' } });\n    continue;\n  }\n  const host = (parsed.hostname || '').toLowerCase();\n  const isPrivate = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host.startsWith('10.') || host.startsWith('192.168.') || /^172\\.(1[6-9]|2\\d|3[0-1])\\./.test(host) || !host.includes('.');\n  if (!['http:', 'https:'].includes(parsed.protocol) || isPrivate) {\n    out.push({ json: { url: raw, source_type: 'invalid', error: 'Only public HTTP/HTTPS URLs are permitted.' } });\n    continue;\n  }\n  const isDoc = DOC_EXT_RE.test(parsed.pathname || '');\n  out.push({\n    json: {\n      url: raw,\n      source_type: isDoc ? 'document' : 'webpage',\n      error: '',\n    },\n  });\n}\nreturn out;"
+      },
+      "id": "validate-classify-source-urls",
+      "name": "Validate & Classify Source URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [540, 240]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source_type }}",
+                    "rightValue": "webpage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "webpage"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source_type }}",
+                    "rightValue": "document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "document"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source_type }}",
+                    "rightValue": "invalid",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "invalid"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "route-webpage-vs-document",
+      "name": "Route Webpage vs Document",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [800, 240]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://edge.lonestarrust.com/v1/url-to-markdown",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-Key",
-              "value": "YOUR_RENDERFORGE_API_KEY"
-            }
-          ]
-        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"url\": \"https://example.com\",\n  \"main_content_only\": true,\n  \"include_links\": true\n}",
+        "jsonBody": "={\n  \"url\": \"{{ $json.url }}\",\n  \"main_content_only\": true,\n  \"include_links\": true,\n  \"include_images\": false\n}",
         "options": {}
       },
-      "id": "web-to-md",
-      "name": "Post Webpage to Markdown API",
+      "id": "render-webpage-to-markdown",
+      "name": "Render Webpage to Markdown",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [544, 160]
+      "position": [1040, 40],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://edge.lonestarrust.com/v1/doc-to-markdown",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-Key",
-              "value": "YOUR_RENDERFORGE_API_KEY"
-            }
-          ]
-        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"url\": \"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf\"\n}",
+        "jsonBody": "={\n  \"url\": \"{{ $json.url }}\"\n}",
         "options": {}
       },
-      "id": "doc-to-md",
-      "name": "Post Document OCR API",
+      "id": "extract-document-with-ocr",
+      "name": "Extract Document with OCR",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [544, 416]
+      "position": [1040, 240],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.item.json || {};\nconst cfg = $('Configure RAG Pipeline Settings').first().json || {};\nconst maxChars = Math.max(200, Math.min(Number(cfg.chunk_size_chars ?? 1500), 16000));\nconst overlapChars = Math.max(0, Math.min(Number(cfg.chunk_overlap_chars ?? 150), Math.floor(maxChars / 2)));\nconst collection = String(cfg.collection_name || 'knowledge_base');\nconst sourceUrl = String(d.url || '');\n\nif (d.error || !d.markdown || !String(d.markdown).trim()) {\n  return {\n    json: {\n      has_chunks: false,\n      url: sourceUrl,\n      source_type: d.format ? 'document' : 'webpage',\n      collection_name: collection,\n      chunk_count: 0,\n      chunks: [],\n      error: d.error ? String(d.error) : 'No markdown content extracted.',\n    },\n  };\n}\n\nfunction fnv1a(str) {\n  let h = 2166136261;\n  for (let i = 0; i < str.length; i++) {\n    h ^= str.charCodeAt(i);\n    h = Math.imul(h, 16777619);\n  }\n  return (h >>> 0).toString(16).padStart(8, '0');\n}\n\nconst lines = String(d.markdown).trim().split(/\\r?\\n/);\nconst sections = [];\nlet heading = '';\nlet buf = [];\nfor (const line of lines) {\n  const m = line.match(/^#{1,6}\\s+(.+)$/);\n  if (m) {\n    if (buf.length) { sections.push({ heading, body: buf.join('\\n').trim() }); buf = []; }\n    heading = m[1].trim();\n  }\n  buf.push(line);\n}\nif (buf.length) sections.push({ heading, body: buf.join('\\n').trim() });\n\nconst chunks = [];\nlet acc = '';\nlet accHeading = '';\nconst flush = () => {\n  const text = acc.trim();\n  if (!text) return;\n  const idx = chunks.length;\n  const words = text.split(/\\s+/).filter(Boolean).length;\n  chunks.push({\n    chunk_id: `${fnv1a(sourceUrl)}-${idx}-${fnv1a(text)}`,\n    index: idx,\n    heading: accHeading || null,\n    text,\n    char_count: text.length,\n    estimated_tokens: Math.max(1, Math.round(words * 1.33)),\n  });\n  acc = overlapChars > 0 ? text.slice(-overlapChars) : '';\n};\n\nfor (const sec of sections) {\n  for (const rawPara of sec.body.split(/\\n{2,}/)) {\n    const para = rawPara.trim();\n    if (!para) continue;\n    if (!acc) accHeading = sec.heading;\n    if (acc && acc.length + 2 + para.length > maxChars) {\n      flush();\n      accHeading = sec.heading;\n    }\n    if (para.length > maxChars) {\n      if (acc) { flush(); accHeading = sec.heading; }\n      for (let off = 0; off < para.length; off += maxChars) {\n        acc = para.slice(off, off + maxChars);\n        flush();\n      }\n      acc = '';\n      continue;\n    }\n    acc = acc ? `${acc}\\n\\n${para}` : para;\n  }\n}\nflush();\n\nreturn {\n  json: {\n    has_chunks: chunks.length > 0,\n    url: sourceUrl,\n    title: d.title || '',\n    source_type: d.format ? 'document' : 'webpage',\n    ocr_used: Boolean(d.ocr_used),\n    collection_name: collection,\n    chunk_count: chunks.length,\n    chunks,\n    error: '',\n  },\n};"
+      },
+      "id": "split-semantic-rag-chunks",
+      "name": "Split Into Semantic RAG Chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 140]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-chunks-check",
+              "leftValue": "={{ $json.has_chunks }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "has-valid-chunks-to-index",
+      "name": "Has Valid Chunks to Index?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1580, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configure RAG Pipeline Settings').first().json.vector_upsert_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"collection\": \"{{ $json.collection_name }}\",\n  \"source_url\": \"{{ $json.url }}\",\n  \"title\": \"{{ $json.title }}\",\n  \"chunks\": {{ JSON.stringify($json.chunks) }}\n}",
+        "options": {}
+      },
+      "id": "upsert-chunks-vector-db",
+      "name": "Upsert Chunks to Vector DB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1820, 40],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const inputItems = $input.all().map((i) => i.json || {});\nconst safeRead = (nodeName) => { try { return $(nodeName).all().map((i) => i.json || {}); } catch { return []; } };\nconst chunked = safeRead('Split Into Semantic RAG Chunks');\nconst routed = safeRead('Validate & Classify Source URLs');\n\nconst errors = [];\nlet sourcesProcessed = 0;\nlet chunksGenerated = 0;\nlet upsertedSources = 0;\n\nconst invalidInputs = routed.filter((r) => r.source_type === 'invalid');\nfor (const inv of invalidInputs) {\n  errors.push({ url: inv.url || '', error: inv.error || 'Invalid URL' });\n}\n\nif (chunked.length > 0) {\n  for (const c of chunked) {\n    if (c.error || c.has_chunks === false) {\n      errors.push({ url: c.url || '', error: c.error || 'Conversion failed' });\n    } else {\n      sourcesProcessed += 1;\n      chunksGenerated += Number(c.chunk_count || 0);\n    }\n  }\n  const upsertErrors = inputItems.filter((it) => it.error && !it.source_type && it.has_chunks === undefined);\n  for (const ue of upsertErrors) {\n    errors.push({ url: ue.url || '', error: typeof ue.error === 'string' ? ue.error : JSON.stringify(ue.error) });\n  }\n  upsertedSources = Math.max(0, sourcesProcessed - upsertErrors.length);\n} else {\n  for (const it of inputItems) {\n    if (it.error || it.source_type === 'invalid' || it.has_chunks === false) {\n      errors.push({ url: it.url || '', error: it.error || 'Skipped or failed conversion' });\n      continue;\n    }\n    sourcesProcessed += 1;\n    if (typeof it.chunk_count === 'number') chunksGenerated += it.chunk_count;\n    upsertedSources += 1;\n  }\n}\n\nreturn [{\n  json: {\n    status: errors.length === 0 ? 'ok' : (upsertedSources > 0 ? 'partial' : 'failed'),\n    sources_processed: sourcesProcessed,\n    upserted_sources: upsertedSources,\n    chunks_generated: chunksGenerated,\n    failed_sources: errors.length,\n    errors,\n    completed_at: new Date().toISOString(),\n  },\n}];"
+      },
+      "id": "summarize-ingestion-run",
+      "name": "Summarize Ingestion Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2100, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "return-ingestion-summary",
+      "name": "Return Ingestion Summary",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2360, 200]
     }
   ],
   "connections": {
-    "Manual Workflow Trigger": {
+    "Receive Ingestion Webhook": {
+      "main": [[{ "node": "Configure RAG Pipeline Settings", "type": "main", "index": 0 }]]
+    },
+    "Configure RAG Pipeline Settings": {
+      "main": [[{ "node": "Validate & Classify Source URLs", "type": "main", "index": 0 }]]
+    },
+    "Validate & Classify Source URLs": {
+      "main": [[{ "node": "Route Webpage vs Document", "type": "main", "index": 0 }]]
+    },
+    "Route Webpage vs Document": {
       "main": [
-        [
-          {
-            "node": "Post Webpage to Markdown API",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Post Document OCR API",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Render Webpage to Markdown", "type": "main", "index": 0 }],
+        [{ "node": "Extract Document with OCR", "type": "main", "index": 0 }],
+        [{ "node": "Summarize Ingestion Run", "type": "main", "index": 0 }]
       ]
+    },
+    "Render Webpage to Markdown": {
+      "main": [[{ "node": "Split Into Semantic RAG Chunks", "type": "main", "index": 0 }]]
+    },
+    "Extract Document with OCR": {
+      "main": [[{ "node": "Split Into Semantic RAG Chunks", "type": "main", "index": 0 }]]
+    },
+    "Split Into Semantic RAG Chunks": {
+      "main": [[{ "node": "Has Valid Chunks to Index?", "type": "main", "index": 0 }]]
+    },
+    "Has Valid Chunks to Index?": {
+      "main": [
+        [{ "node": "Upsert Chunks to Vector DB", "type": "main", "index": 0 }],
+        [{ "node": "Summarize Ingestion Run", "type": "main", "index": 0 }]
+      ]
+    },
+    "Upsert Chunks to Vector DB": {
+      "main": [[{ "node": "Summarize Ingestion Run", "type": "main", "index": 0 }]]
+    },
+    "Summarize Ingestion Run": {
+      "main": [[{ "node": "Return Ingestion Summary", "type": "main", "index": 0 }]]
     }
   },
   "active": false,
-  "settings": {}
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

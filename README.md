@@ -81,9 +81,9 @@ Ready-to-run client scripts live in [`examples/`](./examples):
 - **Python 3 (zero external dependencies):** [`examples/python_example.py`](./examples/python_example.py)
 - **Node.js 18+ (`fetch`):** [`examples/node_example.mjs`](./examples/node_example.mjs)
 - **n8n HTTP Request Workflow (URL -> Markdown):** [`examples/n8n_http_node.json`](./examples/n8n_http_node.json)
-- **n8n B2B Lead Enrichment (Contacts + Tech Stack):** [`examples/n8n_lead_enrichment.json`](./examples/n8n_lead_enrichment.json)
-- **n8n Technical SEO & SSL Audit Alert:** [`examples/n8n_seo_audit_report.json`](./examples/n8n_seo_audit_report.json)
-- **n8n RAG Ingestion (Webpage + PDF OCR -> Markdown):** [`examples/n8n_rag_web_and_pdf_to_markdown.json`](./examples/n8n_rag_web_and_pdf_to_markdown.json)
+- **n8n B2B Lead Enrichment, ICP Scoring & PDF Outreach:** [`examples/n8n_lead_enrichment.json`](./examples/n8n_lead_enrichment.json)
+- **n8n Weekly SEO, SSL Expiry & Broken-Link Monitor (PDF + Gmail):** [`examples/n8n_seo_audit_report.json`](./examples/n8n_seo_audit_report.json)
+- **n8n Multi-Format RAG Ingestion (Web + PDF OCR → Vector DB):** [`examples/n8n_rag_web_and_pdf_to_markdown.json`](./examples/n8n_rag_web_and_pdf_to_markdown.json)
 - **Full OpenAPI 3.0.3 Spec:** [`openapi.yaml`](./openapi.yaml)
 
 ```bash

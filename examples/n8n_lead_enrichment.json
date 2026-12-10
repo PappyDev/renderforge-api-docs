@@ -1,197 +1,556 @@
 {
-  "name": "RenderForge B2B Lead Enrichment (Contacts + Tech Stack)",
+  "name": "RenderForge B2B Lead Enrichment, ICP Scoring & PDF Audit Outreach",
   "nodes": [
     {
       "parameters": {
-        "content": "## RenderForge B2B Lead Enrichment (Contacts + Tech Stack)\n\n### How it works\n\nThis workflow enriches a company website on demand with B2B lead intelligence using two parallel RenderForge API requests. It starts from a manual trigger, sets a target website URL, simultaneously calls the Contact & Social Extractor (including Contact and About pages) and the Tech Stack Detector, and merges both JSON payloads into one combined lead record.\n\n### Setup\n\n- Get a free 100-credit/month RenderForge API key at https://edge.lonestarrust.com/#pricing (or subscribe directly for higher monthly quotas).\n- Open both **Post to Extract Contacts API** and **Post to Tech Stack API** and replace `YOUR_RENDERFORGE_API_KEY` in the `X-API-Key` header.\n- Update `target_url` inside the **Set Target URL** node to the company website you want to enrich.\n- Click **Execute workflow** to run both requests and inspect the combined output.\n\n### Customization\n\nReplace the manual trigger with a Google Sheets, HubSpot, Webhook, or CRM node to enrich leads in bulk, or set `render_js` to `true` in the JSON bodies for JavaScript-heavy SPAs.",
+        "content": "## RenderForge B2B Lead Enrichment & ICP Outreach\n\n### How it works\nThis workflow helps B2B sales and agency teams qualify inbound website leads automatically. A web form captures a prospect URL, normalizes and validates the domain, and calls three RenderForge endpoints in parallel to extract contacts, fingerprint the technology stack, and run an SEO and SSL check. A scoring step matches detected technologies against your Ideal Customer Profile (ICP) and routes each lead: hot leads get a branded PDF audit generated and sent to Slack before updating Google Sheets; warm leads sync directly to Google Sheets; invalid URLs or failed lookups route to a review tab. Matching rows by `domain` prevents duplicate records when the same company submits twice.\n\n### Setup\n1. Create a **Header Auth** credential in n8n with header name `X-API-Key` and your RenderForge key (free 100-credit plan at https://edge.lonestarrust.com/#pricing), and attach it to all four HTTP Request nodes.\n2. Connect your **Google Sheets** and **Slack** OAuth credentials.\n3. In **Configure ICP & Routing Settings**, replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_CHANNEL_ID`, and adjust `target_technologies` and `hot_lead_min_score`.\n4. Test with a valid URL, an invalid URL, and a repeat domain submission.\n\n### Customization\nSwap the form trigger for a HubSpot, Typeform, or Webhook trigger, or set `render_js` to `true` for JavaScript-heavy SPAs. Public HTTP/HTTPS sites only; CAPTCHA-protected sites are not bypassed.",
         "width": 480,
-        "height": 768
+        "height": 760
       },
+      "id": "lead-note-overview",
+      "name": "Workflow Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-384, -80],
-      "id": "a836f733-006d-4530-8e7c-3cf5ae81ba98",
-      "name": "Sticky Note"
+      "position": [-560, -80]
     },
     {
       "parameters": {
-        "content": "## Start and target setup\n\nManual entry point that initializes the workflow and sets the company website URL passed downstream.",
-        "width": 416,
-        "height": 320,
+        "content": "## Intake & ICP configuration\nCaptures prospect website details via form submission and loads target technologies, threshold score, and destination IDs.",
+        "width": 460,
+        "height": 460,
         "color": 7
       },
+      "id": "lead-note-intake",
+      "name": "Section Intake",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [176, 144],
-      "id": "3d1b428d-7026-44fd-94a3-24e9bca3f9c4",
-      "name": "Sticky Note1"
+      "position": [0, -20]
     },
     {
       "parameters": {
-        "content": "## Parallel enrichment requests\n\nRuns contact/social extraction and technology fingerprinting in parallel against RenderForge.",
-        "width": 240,
-        "height": 656,
+        "content": "## Validate & normalize domain\nPrepends HTTPS when missing, extracts the clean hostname, and blocks empty or private network URLs before calling external APIs.",
+        "width": 460,
+        "height": 460,
         "color": 7
       },
+      "id": "lead-note-validate",
+      "name": "Section Validate",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [656, -80],
-      "id": "7c4e7ebd-b951-412e-9ebc-99adab318181",
-      "name": "Sticky Note2"
+      "position": [480, -20]
     },
     {
       "parameters": {
-        "content": "## Merge enrichment data\n\nCombines the contact, social link, and technology stack payloads into one lead record.",
-        "width": 240,
-        "height": 336,
+        "content": "## Parallel RenderForge intel\nFetches contacts, tech stack, and SEO/SSL health simultaneously using Header Auth with continue-on-error enabled.",
+        "width": 500,
+        "height": 740,
         "color": 7
       },
+      "id": "lead-note-intel",
+      "name": "Section Enrichment",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [944, 128],
-      "id": "cc646df5-ba71-45fc-8907-5f47d16c9718",
-      "name": "Sticky Note3"
+      "position": [960, -120]
     },
     {
-      "id": "manual-trigger",
-      "name": "Manual Workflow Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
-      "position": [220, 300],
-      "parameters": {},
-      "typeVersion": 1
-    },
-    {
-      "id": "set-target-url",
-      "name": "Set Target URL",
-      "type": "n8n-nodes-base.set",
-      "position": [440, 300],
       "parameters": {
-        "options": {},
+        "content": "## Score ICP fit & route tier\nMerges all three API payloads, computes a 0-100 ICP score, and routes hot, warm, or failed leads.",
+        "width": 480,
+        "height": 460,
+        "color": 7
+      },
+      "id": "lead-note-score",
+      "name": "Section Scoring",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1480, -20]
+    },
+    {
+      "parameters": {
+        "content": "## Hot-lead PDF & error sink\nGenerates an executive prospect PDF audit for hot leads and logs failed lookups to a separate review sheet.",
+        "width": 480,
+        "height": 740,
+        "color": 7
+      },
+      "id": "lead-note-pdf",
+      "name": "Section PDF And Errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1980, -120]
+    },
+    {
+      "parameters": {
+        "content": "## Set your Slack channel\nReplace `YOUR_SLACK_CHANNEL_ID` in **Configure ICP & Routing Settings** before running live lead alerts.",
+        "width": 280,
+        "height": 360,
+        "color": 3
+      },
+      "id": "lead-note-warning",
+      "name": "Warning Slack Channel",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2480, -120]
+    },
+    {
+      "parameters": {
+        "content": "## Idempotent CRM upsert\nUpserts enriched leads by `domain` so duplicate submissions update existing rows.",
+        "width": 260,
+        "height": 360,
+        "color": 7
+      },
+      "id": "lead-note-crm",
+      "name": "Section CRM Sync",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2780, 40]
+    },
+    {
+      "parameters": {
+        "formTitle": "Enrich B2B Company Lead",
+        "formDescription": "Submit a prospect website to extract contacts, detect tech stack, score ICP fit, and generate an audit PDF for hot leads.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company Website URL",
+              "fieldType": "text",
+              "placeholder": "https://example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Name",
+              "fieldType": "text",
+              "placeholder": "Example Inc.",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Lead Source",
+              "fieldType": "text",
+              "placeholder": "Inbound Demo",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "on-prospect-form",
+      "name": "On Prospect Form Submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [40, 240]
+    },
+    {
+      "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "target-url",
-              "name": "target_url",
-              "type": "string",
-              "value": "https://apify.com"
+              "id": "cfg-techs",
+              "name": "target_technologies",
+              "value": "Shopify,Stripe,HubSpot,Next.js",
+              "type": "string"
+            },
+            {
+              "id": "cfg-min-score",
+              "name": "hot_lead_min_score",
+              "value": 70,
+              "type": "number"
+            },
+            {
+              "id": "cfg-sheet-id",
+              "name": "google_sheet_id",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-slack-id",
+              "name": "slack_channel_id",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
             }
           ]
-        }
+        },
+        "includeOtherFields": true,
+        "options": {}
       },
-      "typeVersion": 3.4
+      "id": "configure-icp-settings",
+      "name": "Configure ICP & Routing Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 240]
     },
     {
-      "id": "extract-contacts",
-      "name": "Post to Extract Contacts API",
-      "type": "n8n-nodes-base.httpRequest",
-      "position": [700, 180],
       "parameters": {
+        "jsCode": "const raw = String($input.item.json['Company Website URL'] || $input.item.json.url || $input.item.json.website || '').trim();\nconst companyName = String($input.item.json['Company Name'] || $input.item.json.company_name || '').trim();\nconst leadSource = String($input.item.json['Lead Source'] || $input.item.json.lead_source || 'Form').trim();\n\nif (!raw) {\n  return { json: { is_valid: false, target_url: '', domain: 'missing-url', company_name: companyName, lead_source: leadSource, validation_error: 'Company Website URL is empty.' } };\n}\n\nconst candidate = /^https?:\\/\\//i.test(raw) ? raw : `https://${raw}`;\nlet parsed;\ntry {\n  parsed = new URL(candidate);\n} catch {\n  return { json: { is_valid: false, target_url: raw, domain: raw.slice(0, 80), company_name: companyName, lead_source: leadSource, validation_error: 'Malformed website URL.' } };\n}\n\nconst host = (parsed.hostname || '').toLowerCase();\nconst isPrivate = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host.startsWith('10.') || host.startsWith('192.168.') || /^172\\.(1[6-9]|2\\d|3[0-1])\\./.test(host) || !host.includes('.');\nif (!['http:', 'https:'].includes(parsed.protocol) || isPrivate) {\n  return { json: { is_valid: false, target_url: candidate, domain: host || 'invalid', company_name: companyName, lead_source: leadSource, validation_error: 'Only public HTTP/HTTPS domains are permitted.' } };\n}\n\nreturn {\n  json: {\n    is_valid: true,\n    target_url: parsed.origin + (parsed.pathname === '/' ? '/' : parsed.pathname),\n    domain: host.replace(/^www\\./, ''),\n    company_name: companyName,\n    lead_source: leadSource,\n    validation_error: '',\n  },\n};"
+      },
+      "id": "validate-normalize-domain",
+      "name": "Validate & Normalize Domain",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [540, 240]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "valid-url-check",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "has-valid-website-url",
+      "name": "Has Valid Website URL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [780, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
         "url": "https://edge.lonestarrust.com/v1/extract-contacts",
-        "method": "POST",
-        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
         "jsonBody": "={\n  \"url\": \"{{ $json.target_url }}\",\n  \"crawl_contact_pages\": true,\n  \"render_js\": false\n}",
-        "sendBody": true,
-        "sendHeaders": true,
-        "specifyBody": "json",
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-Key",
-              "value": "YOUR_RENDERFORGE_API_KEY"
-            }
-          ]
-        }
+        "options": {}
       },
-      "typeVersion": 4.2
-    },
-    {
-      "id": "detect-tech-stack",
-      "name": "Post to Tech Stack API",
+      "id": "extract-company-contacts",
+      "name": "Extract Company Contacts",
       "type": "n8n-nodes-base.httpRequest",
-      "position": [700, 420],
-      "parameters": {
-        "url": "https://edge.lonestarrust.com/v1/tech-stack",
-        "method": "POST",
-        "options": {},
-        "jsonBody": "={\n  \"url\": \"{{ $json.target_url }}\",\n  \"render_js\": false\n}",
-        "sendBody": true,
-        "sendHeaders": true,
-        "specifyBody": "json",
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-Key",
-              "value": "YOUR_RENDERFORGE_API_KEY"
-            }
-          ]
-        }
-      },
-      "typeVersion": 4.2
+      "typeVersion": 4.2,
+      "position": [1040, 40],
+      "onError": "continueRegularOutput"
     },
     {
-      "id": "merge-enrichment",
-      "name": "Merge Enrichment Results",
-      "type": "n8n-nodes-base.merge",
-      "position": [992, 304],
       "parameters": {
-        "mode": "combine",
-        "options": {},
-        "combinationMode": "mergeByPosition"
+        "method": "POST",
+        "url": "https://edge.lonestarrust.com/v1/tech-stack",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"{{ $json.target_url }}\",\n  \"render_js\": false\n}",
+        "options": {}
       },
-      "typeVersion": 3
+      "id": "detect-website-tech-stack",
+      "name": "Detect Website Tech Stack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 240],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://edge.lonestarrust.com/v1/seo-audit",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"{{ $json.target_url }}\",\n  \"check_links\": false,\n  \"check_ssl_dns\": true\n}",
+        "options": {}
+      },
+      "id": "run-quick-seo-ssl-check",
+      "name": "Run Quick SEO & SSL Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 440],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "id": "combine-enrichment-payloads",
+      "name": "Combine Enrichment Payloads",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1280, 240]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all().map((i) => i.json || {});\nconst leadMeta = $('Validate & Normalize Domain').first().json || {};\nconst cfg = $('Configure ICP & Routing Settings').first().json || {};\n\nconst contactRes = items.find((j) => Array.isArray(j.emails) || j.social_links) || {};\nconst techRes = items.find((j) => Array.isArray(j.technologies)) || {};\nconst seoRes = items.find((j) => typeof j.score === 'number' || j.ssl) || {};\nconst errors = items.filter((j) => j.error).map((j) => typeof j.error === 'string' ? j.error : JSON.stringify(j.error));\n\nif (!contactRes.emails && !techRes.technologies && typeof seoRes.score !== 'number') {\n  return [{\n    json: {\n      domain: leadMeta.domain || 'unknown',\n      target_url: leadMeta.target_url || '',\n      company_name: leadMeta.company_name || '',\n      lead_source: leadMeta.lead_source || '',\n      lead_tier: 'failed',\n      icp_score: 0,\n      emails: [],\n      phones: [],\n      social_links: {},\n      technologies: [],\n      matched_technologies: [],\n      seo_score: null,\n      ssl_days_remaining: null,\n      error_reason: errors.join(' | ') || 'All RenderForge enrichment requests failed.',\n      enriched_at: new Date().toISOString(),\n    },\n  }];\n}\n\nconst targetTechs = String(cfg.target_technologies || '')\n  .split(',')\n  .map((s) => s.trim().toLowerCase())\n  .filter(Boolean);\nconst minHotScore = Number(cfg.hot_lead_min_score ?? 70);\n\nconst emails = Array.isArray(contactRes.emails) ? contactRes.emails : [];\nconst phones = Array.isArray(contactRes.phones) ? contactRes.phones : [];\nconst socials = contactRes.social_links || {};\nconst techNames = Array.isArray(techRes.technologies) ? techRes.technologies.map((t) => t.name).filter(Boolean) : [];\nconst matchedTechs = techNames.filter((n) => targetTechs.some((t) => n.toLowerCase().includes(t)));\nconst seoScore = typeof seoRes.score === 'number' ? seoRes.score : null;\nconst sslValid = Boolean(seoRes.ssl?.valid);\nconst sslDays = seoRes.ssl?.days_remaining ?? null;\n\nlet icpScore = 0;\nif (emails.length > 0) icpScore += 25;\nif (Object.values(socials).some((arr) => Array.isArray(arr) && arr.length > 0)) icpScore += 15;\nif (matchedTechs.length > 0) icpScore += 30;\nelse if (techNames.length >= 2) icpScore += 15;\nif (seoScore !== null && seoScore < 80) icpScore += 15;\nelse if (seoScore !== null) icpScore += 10;\nif (sslValid) icpScore += 15;\n\nconst leadTier = icpScore >= minHotScore ? 'hot' : 'warm';\n\nreturn [{\n  json: {\n    domain: leadMeta.domain || contactRes.domain || 'unknown',\n    target_url: leadMeta.target_url || contactRes.final_url || '',\n    company_name: leadMeta.company_name || contactRes.title || '',\n    lead_source: leadMeta.lead_source || '',\n    lead_tier: leadTier,\n    icp_score: icpScore,\n    emails,\n    emails_csv: emails.join(', '),\n    phones,\n    social_links: socials,\n    linkedin_url: (socials.linkedin && socials.linkedin[0]) || '',\n    technologies: techNames,\n    technologies_csv: techNames.join(', '),\n    matched_technologies: matchedTechs,\n    seo_score: seoScore,\n    ssl_days_remaining: sslDays,\n    error_reason: errors.join(' | '),\n    enriched_at: new Date().toISOString(),\n  },\n}];"
+      },
+      "id": "score-icp-classify-lead",
+      "name": "Score ICP Fit & Classify Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1540, 240]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.lead_tier }}",
+                    "rightValue": "hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.lead_tier }}",
+                    "rightValue": "warm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "warm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.lead_tier }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "route-by-lead-tier",
+      "name": "Route by Lead Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1780, 240]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.item.json;\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst htmlReport = `<!doctype html><html><body style=\"font-family:sans-serif;margin:28px;color:#0f172a\">\n  <h1>Prospect Intelligence Brief: ${esc(d.domain)}</h1>\n  <p><strong>ICP Score:</strong> ${esc(d.icp_score)}/100 (${esc(d.lead_tier).toUpperCase()})</p>\n  <p><strong>Website:</strong> ${esc(d.target_url)}</p>\n  <p><strong>Emails:</strong> ${esc(d.emails_csv || 'None detected')}</p>\n  <p><strong>Tech Stack:</strong> ${esc(d.technologies_csv || 'None detected')}</p>\n  <p><strong>Matched ICP Tech:</strong> ${esc((d.matched_technologies || []).join(', ') || 'None')}</p>\n  <p><strong>SEO Score:</strong> ${esc(d.seo_score ?? 'N/A')}/100 | <strong>SSL Days Remaining:</strong> ${esc(d.ssl_days_remaining ?? 'N/A')}</p>\n</body></html>`;\nreturn { json: { ...d, html_report: htmlReport } };"
+      },
+      "id": "build-prospect-audit-html",
+      "name": "Build Prospect Audit HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2040, 60]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://edge.lonestarrust.com/v1/html-to-pdf",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"html\": {{ JSON.stringify($json.html_report) }},\n  \"landscape\": false,\n  \"print_background\": true\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "generate-prospect-pdf-audit",
+      "name": "Generate Prospect PDF Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2280, 60],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Configure ICP & Routing Settings').first().json.slack_channel_id }}"
+        },
+        "text": "=*Hot B2B Lead:* {{ $('Score ICP Fit & Classify Lead').first().json.domain }} (ICP {{ $('Score ICP Fit & Classify Lead').first().json.icp_score }}/100)\n• Emails: {{ $('Score ICP Fit & Classify Lead').first().json.emails_csv || 'None' }}\n• Tech: {{ $('Score ICP Fit & Classify Lead').first().json.technologies_csv || 'None' }}\n• SEO Score: {{ $('Score ICP Fit & Classify Lead').first().json.seo_score ?? 'N/A' }}/100",
+        "otherOptions": {}
+      },
+      "id": "notify-sales-team-slack",
+      "name": "Notify Sales Team on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [2540, 60],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Configure ICP & Routing Settings').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Qualified Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "domain": "={{ $('Score ICP Fit & Classify Lead').first().json.domain }}",
+            "company_name": "={{ $('Score ICP Fit & Classify Lead').first().json.company_name }}",
+            "lead_tier": "={{ $('Score ICP Fit & Classify Lead').first().json.lead_tier }}",
+            "icp_score": "={{ $('Score ICP Fit & Classify Lead').first().json.icp_score }}",
+            "emails": "={{ $('Score ICP Fit & Classify Lead').first().json.emails_csv }}",
+            "linkedin_url": "={{ $('Score ICP Fit & Classify Lead').first().json.linkedin_url }}",
+            "technologies": "={{ $('Score ICP Fit & Classify Lead').first().json.technologies_csv }}",
+            "seo_score": "={{ $('Score ICP Fit & Classify Lead').first().json.seo_score }}",
+            "enriched_at": "={{ $('Score ICP Fit & Classify Lead').first().json.enriched_at }}"
+          },
+          "matchingColumns": ["domain"]
+        },
+        "options": {}
+      },
+      "id": "upsert-qualified-lead-sheet",
+      "name": "Upsert Qualified Lead in Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2840, 200]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Configure ICP & Routing Settings').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Review Queue"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "domain": "={{ $json.domain }}",
+            "target_url": "={{ $json.target_url }}",
+            "status": "needs_review",
+            "error_reason": "={{ $json.validation_error || $json.error_reason || 'Enrichment failed' }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": ["domain"]
+        },
+        "options": {}
+      },
+      "id": "log-failed-lead-review",
+      "name": "Log Failed Lead for Review",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2040, 440]
     }
   ],
   "connections": {
-    "Manual Workflow Trigger": {
+    "On Prospect Form Submission": {
+      "main": [[{ "node": "Configure ICP & Routing Settings", "type": "main", "index": 0 }]]
+    },
+    "Configure ICP & Routing Settings": {
+      "main": [[{ "node": "Validate & Normalize Domain", "type": "main", "index": 0 }]]
+    },
+    "Validate & Normalize Domain": {
+      "main": [[{ "node": "Has Valid Website URL?", "type": "main", "index": 0 }]]
+    },
+    "Has Valid Website URL?": {
       "main": [
         [
-          {
-            "node": "Set Target URL",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Extract Company Contacts", "type": "main", "index": 0 },
+          { "node": "Detect Website Tech Stack", "type": "main", "index": 0 },
+          { "node": "Run Quick SEO & SSL Check", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Log Failed Lead for Review", "type": "main", "index": 0 }
         ]
       ]
     },
-    "Set Target URL": {
+    "Extract Company Contacts": {
+      "main": [[{ "node": "Combine Enrichment Payloads", "type": "main", "index": 0 }]]
+    },
+    "Detect Website Tech Stack": {
+      "main": [[{ "node": "Combine Enrichment Payloads", "type": "main", "index": 1 }]]
+    },
+    "Run Quick SEO & SSL Check": {
+      "main": [[{ "node": "Combine Enrichment Payloads", "type": "main", "index": 2 }]]
+    },
+    "Combine Enrichment Payloads": {
+      "main": [[{ "node": "Score ICP Fit & Classify Lead", "type": "main", "index": 0 }]]
+    },
+    "Score ICP Fit & Classify Lead": {
+      "main": [[{ "node": "Route by Lead Tier", "type": "main", "index": 0 }]]
+    },
+    "Route by Lead Tier": {
       "main": [
-        [
-          {
-            "node": "Post to Extract Contacts API",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Post to Tech Stack API",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Build Prospect Audit HTML", "type": "main", "index": 0 }],
+        [{ "node": "Upsert Qualified Lead in Sheet", "type": "main", "index": 0 }],
+        [{ "node": "Log Failed Lead for Review", "type": "main", "index": 0 }]
       ]
     },
-    "Post to Extract Contacts API": {
-      "main": [
-        [
-          {
-            "node": "Merge Enrichment Results",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+    "Build Prospect Audit HTML": {
+      "main": [[{ "node": "Generate Prospect PDF Audit", "type": "main", "index": 0 }]]
     },
-    "Post to Tech Stack API": {
-      "main": [
-        [
-          {
-            "node": "Merge Enrichment Results",
-            "type": "main",
-            "index": 1
-          }
-        ]
-      ]
+    "Generate Prospect PDF Audit": {
+      "main": [[{ "node": "Notify Sales Team on Slack", "type": "main", "index": 0 }]]
+    },
+    "Notify Sales Team on Slack": {
+      "main": [[{ "node": "Upsert Qualified Lead in Sheet", "type": "main", "index": 0 }]]
     }
   },
   "active": false,
-  "settings": {}
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
