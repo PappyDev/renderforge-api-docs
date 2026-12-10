@@ -1,12 +1,13 @@
 openapi: 3.0.3
 info:
   title: RenderForge Headless Web & Document Engine API
-  version: 1.1.0
+  version: 1.2.0
   description: >
     All-in-one headless Chromium, document conversion, and B2B web intelligence API for AI agents,
     RAG pipelines, lead enrichment, n8n/Make workflows, and SaaS applications. Converts dynamic web
     pages and PDF/DOCX/XLSX/PPTX files (with OCR) into clean Markdown, renders HTML/URLs to PDF,
-    captures screenshots, and extracts contacts, tech stacks, SEO/SSL audits, and HTML tables.
+    captures screenshots, extracts contacts/tech stacks/SEO audits/tables, and verifies email/RDAP,
+    parses invoices with OCR, fetches SEC EDGAR XBRL filings, and queries FX/metals/treasury rates.
 servers:
   - url: https://edge.lonestarrust.com
     description: Production API & MCP Edge
@@ -597,3 +598,270 @@ paths:
       responses:
         "200":
           description: Structured HTML table rows, JSON-LD blocks, OpenGraph tags, and links
+
+  /v1/verify-email:
+    post:
+      summary: Email verification, DNS (MX/SPF/DMARC) & RDAP domain age check
+      operationId: verifyEmailPost
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                domain:
+                  type: string
+                include_rdap:
+                  type: boolean
+                  default: true
+                no_cache:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Email deliverability signals, MX/SPF/DMARC records, and RDAP registration data
+    get:
+      summary: Email verification, DNS & RDAP domain age check (GET)
+      operationId: verifyEmailGet
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - in: query
+          name: email
+          schema:
+            type: string
+        - in: query
+          name: domain
+          schema:
+            type: string
+        - in: query
+          name: include_rdap
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: no_cache
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Email deliverability signals, MX/SPF/DMARC records, and RDAP registration data
+
+  /v1/sec-filings:
+    post:
+      summary: SEC EDGAR company filings & XBRL financial metrics
+      operationId: secFilingsPost
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ticker:
+                  type: string
+                cik:
+                  type: string
+                form_type:
+                  type: string
+                  default: 10-K
+                limit:
+                  type: integer
+                  default: 5
+                include_financials:
+                  type: boolean
+                  default: true
+                extract_latest_filing:
+                  type: boolean
+                  default: false
+                max_chars:
+                  type: integer
+                  default: 20000
+                no_cache:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Company metadata, SEC EDGAR filings, XBRL metrics, and optional extracted text
+    get:
+      summary: SEC EDGAR company filings & XBRL financial metrics (GET)
+      operationId: secFilingsGet
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - in: query
+          name: ticker
+          schema:
+            type: string
+        - in: query
+          name: cik
+          schema:
+            type: string
+        - in: query
+          name: form_type
+          schema:
+            type: string
+            default: 10-K
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 5
+        - in: query
+          name: include_financials
+          schema:
+            type: boolean
+            default: true
+        - in: query
+          name: extract_latest_filing
+          schema:
+            type: boolean
+            default: false
+        - in: query
+          name: max_chars
+          schema:
+            type: integer
+            default: 20000
+        - in: query
+          name: no_cache
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Company metadata, SEC EDGAR filings, XBRL metrics, and optional extracted text
+
+  /v1/parse-invoice:
+    post:
+      summary: Invoice & receipt OCR structured parser
+      operationId: parseInvoicePost
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                raw_text:
+                  type: string
+                include_raw_text:
+                  type: boolean
+                  default: false
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Structured vendor, invoice number, dates, totals, tax, currency, and line items
+    get:
+      summary: Invoice & receipt OCR structured parser (GET)
+      operationId: parseInvoiceGet
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - in: query
+          name: url
+          schema:
+            type: string
+        - in: query
+          name: raw_text
+          schema:
+            type: string
+        - in: query
+          name: include_raw_text
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Structured vendor, invoice number, dates, totals, tax, currency, and line items
+
+  /v1/market-data:
+    post:
+      summary: FX exchange rates, precious metals, US Treasury yields & crypto market data
+      operationId: marketDataPost
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                  enum: [all, fx, metals, treasury, crypto]
+                  default: all
+                base_currency:
+                  type: string
+                  default: USD
+                symbols:
+                  type: string
+                amount:
+                  type: number
+                  default: 1.0
+                date:
+                  type: string
+                no_cache:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: FX exchange rates, precious metals prices, US Treasury yield curve, and crypto quotes
+    get:
+      summary: FX exchange rates, precious metals, US Treasury yields & crypto market data (GET)
+      operationId: marketDataGet
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+            enum: [all, fx, metals, treasury, crypto]
+            default: all
+        - in: query
+          name: base_currency
+          schema:
+            type: string
+            default: USD
+        - in: query
+          name: symbols
+          schema:
+            type: string
+        - in: query
+          name: amount
+          schema:
+            type: number
+            default: 1.0
+        - in: query
+          name: date
+          schema:
+            type: string
+        - in: query
+          name: no_cache
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: FX exchange rates, precious metals prices, US Treasury yield curve, and crypto quotes

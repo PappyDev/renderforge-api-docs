@@ -132,6 +132,10 @@ Choose whichever billing platform fits your stack:
   - [Bulk Tech Stack & CMS Detector](https://apify.com/renderforge-dev/renderforge-tech-stack-detector)
   - [Bulk Technical SEO & SSL Auditor](https://apify.com/renderforge-dev/renderforge-seo-audit)
   - [Webpage Table & JSON-LD Extractor](https://apify.com/renderforge-dev/renderforge-table-extractor)
+  - [Email Verifier, DNS & RDAP Checker](https://apify.com/renderforge-dev/renderforge-email-verifier)
+  - [SEC EDGAR Filings & XBRL Financials](https://apify.com/renderforge-dev/renderforge-sec-filings)
+  - [Invoice & Receipt OCR Parser](https://apify.com/renderforge-dev/renderforge-invoice-parser)
+  - [FX, Metals & Treasury Market Data](https://apify.com/renderforge-dev/renderforge-market-data)
 - **RapidAPI Hub (Free 200 req/mo tier + paid plans):**  
   https://rapidapi.com/JohnZee-A_FxfCFGW/api/renderforge-web-to-markdown-pdf-and-screenshot
 - **Zyla API Hub (7-day free trial, monthly & annual tiers):**
@@ -140,6 +144,10 @@ Choose whichever billing platform fits your stack:
   - [Website Tech Stack and CMS Detector API](https://zylalabs.com/api-marketplace/tools+%26+utilities/website+tech+stack+and+cms+detector+api/15986)
   - [Website SEO Meta SSL and Broken Link Audit API](https://zylalabs.com/api-marketplace/tools+%26+utilities/website+seo+meta+ssl+and+broken+link+audit+api/15988)
   - [Webpage HTML Table and JSON-LD Extractor API](https://zylalabs.com/api-marketplace/other/webpage+html+table+and+json-ld+extractor+api/16003)
+  - [Email Verification MX SPF DMARC and RDAP API](https://zylalabs.com/api-marketplace/other/email+verification+mx+spf+dmarc+and+rdap+api/16348)
+  - [SEC EDGAR Filings and XBRL Financial Data API](https://zylalabs.com/api-marketplace/other/sec+edgar+filings+and+xbrl+financial+data+api/16349)
+  - [Invoice and Receipt OCR Structured Parser API](https://zylalabs.com/api-marketplace/other/invoice+and+receipt+ocr+structured+parser+api/16350)
+  - [FX Metals and Treasury Market Data API](https://zylalabs.com/api-marketplace/other/fx+metals+and+treasury+market+data+api/16351)
 - **Official MCP Registry (`io.github.PappyDev/renderforge`):**  
   https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.PappyDev/renderforge
 - **Postman Public Workspace:**  
